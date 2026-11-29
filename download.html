@@ -32,7 +32,7 @@
             <a class="button" href="https://github.com/cyxigo/wi/tree/main">Source code</a>
             <hr />
 
-            <img src="res/wi-9.11.1.png" style="max-width: 300px" />
+            <img src="res/wi-9.12.0.png" style="max-width: 300px" />
             <div class="table-scroll">
                 <table>
                     <thead>
@@ -49,7 +49,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.11.1-beta/wi-windows-x86_64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-windows-x86_64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -60,7 +60,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.11.1-beta/wi-windows-x86.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-windows-x86.zip"
                                     >Download</a
                                 >
                             </td>
@@ -71,7 +71,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.11.1-beta/wi-linux-x86_64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-linux-x86_64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -82,7 +82,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.11.1-beta/wi-linux-arm64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-linux-arm64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -92,14 +92,16 @@
             </div>
             <a class="link" href="https://github.com/cyxigo/wi/releases">Older releases</a>
 
-            <h3>Fixed</h3>
+            <h3>Changed</h3>
             <ul>
                 <li>
-                    os::system returning the same value for a process killed by a signal as for one that exited
-                    with that code
+                    Assigning to a field an object doesn't have now raises an error, new fields can only be added
+                    with '..'
                 </li>
-                <li>std::real handling leading spaces differently per base</li>
-                <li>Out of memory or runtime errors leaking C resources (handles, buffers, etc.)</li>
+                <li>string->compare renamed to string->less</li>
+                <li>Objects are now written .{ .field = value; }</li>
+                <li>'new' is now .. and a list of objects must be parenthesized: ..(a, b) { .field = value; }</li>
+                <li>'new' and 'object' are no longer keywords</li>
             </ul>
         </div>
 

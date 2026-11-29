@@ -45,21 +45,21 @@
 
             <h2>Wi is a small, fast, embeddable, prototype-based scripting language</h2>
             <pre>
-<span class="token-name">obj_hunter</span> := <span class="token-kw">object</span> {
-    <span class="token-name">pounce</span>: |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>}<span class="token-string"> pounces on the yarn!"</span>);
+<span class="token-name">obj_hunter</span> := .{
+    .<span class="token-name">pounce</span> = |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>}<span class="token-string"> pounces on the yarn!"</span>);
 };
 
-<span class="token-name">obj_sleeper</span> := <span class="token-kw">object</span> {
-    <span class="token-name">nap</span>: |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>} <span class="token-string">takes a nap in the sun."</span>);
+<span class="token-name">obj_sleeper</span> := .{
+    .<span class="token-name">nap</span> = |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>} <span class="token-string">takes a nap in the sun."</span>);
 };
 
-<span class="token-name">obj_cat</span> := <span class="token-kw">new</span> <span class="token-name">obj_hunter</span>, <span class="token-name">obj_sleeper</span> {
-    <span class="token-name">name</span>: <span class="token-string">"Kitty"</span>;
-    <span class="token-name">meow</span>: |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>} <span class="token-string">says meow! (=^･ω･^=)"</span>);
+<span class="token-name">obj_cat</span> := ..(<span class="token-name">obj_hunter</span>, <span class="token-name">obj_sleeper</span>) {
+    .<span class="token-name">name</span> = <span class="token-string">"Kitty"</span>;
+    .<span class="token-name">meow</span> = |<span class="token-name">self</span>| => <span class="token-name">std</span>::<span class="token-name">puts</span>(<span class="token-string">"</span>${<span class="token-name">self</span>.<span class="token-name">name</span>} <span class="token-string">says meow! (=^･ω･^=)"</span>);
 };
 
-<span class="token-name">whiskers</span> := <span class="token-kw">new</span> <span class="token-name">obj_cat</span> {
-    <span class="token-name">name</span>: <span class="token-string">"Whiskers"</span>;
+<span class="token-name">whiskers</span> := ..(<span class="token-name">obj_cat</span>) {
+    .<span class="token-name">name</span> = <span class="token-string">"Whiskers"</span>;
 };
 
 <span class="token-name">whiskers</span>-><span class="token-name">pounce()</span>; <span class="token-comment">%% Whiskers pounces on the yarn!</span>
@@ -99,18 +99,26 @@
             not tested and foreign libraries are unavailable.
 
             <h3>What beta actually means for Wi</h3>
-            It means breaking syntax and API/FFI changes can happen. But don't be scared right away! Wi v9
+            It means breaking syntax and API/FFI changes can happen. Wi is young and still finding its shape, so
             <br />
-            seriously improved on that. Right now, syntax changes are highly unlikely, and FFI/API changes only
+            expect the occasional change. If anything does break, it's documented right away in the
+            <a class="link" href="https://github.com/cyxigo/wi/blob/main/CHANGELOG.md">CHANGELOG.md</a>
             <br />
-            happen for a good reason (like making DX better). If anything does break, it's documented right
-            <br />
-            away in the CHANGELOG.md and the wiki is updated right after.
+            and the wiki is updated right after.
 
             <h3>Thread safety</h3>
             If you're embedding Wi, and dealing with multiple threads, just follow one simple rule: one state = one
             thread. <br />
             Kind of like Lua does it.
+
+            <h3>Use of AI</h3>
+
+            Wi is written by hand. For better, or worse.
+            <br />
+            Some parts may still need polish, and I'm very open to suggestions – syntax and design feedback
+            <br />
+            especially. If you have one,
+            <a class="link" href="https://github.com/cyxigo/wi/issues">open an issue</a>!
         </div>
 
         <footer>
