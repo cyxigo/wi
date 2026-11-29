@@ -84,6 +84,7 @@ enum wi_token_kind {
     WI_TOKEN_SEMICOLON,
     WI_TOKEN_COMMA,
     WI_TOKEN_DOT,
+    WI_TOKEN_DOT_DOT,
     WI_TOKEN_DOT_DOT_DOT,
     WI_TOKEN_HASH,
     WI_TOKEN_AT,
@@ -131,8 +132,6 @@ enum wi_token_kind {
     WI_TOKEN_CASE,
     WI_TOKEN_DEFAULT,
     WI_TOKEN_RETURN,
-    WI_TOKEN_OBJECT,
-    WI_TOKEN_NEW,
     WI_TOKEN_EXPORT,
     WI_TOKEN_IMPORT,
 

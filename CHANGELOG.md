@@ -2,8 +2,11 @@
 
 ### Changed
 
-- Assigning to a field an object doesn't have now raises an error, new fields can only be added with 'new'
+- Assigning to a field an object doesn't have now raises an error, new fields can only be added with '..'
 - string->compare renamed to string->less
+- Objects are now written .{ .field = value; }
+- 'new' is now .. and a list of objects must be parenthesized: ..(a, b) { .field = value; }
+- 'new' and 'object' are no longer keywords
 
 ## [9.11.1-beta] - 2026-11-24
 

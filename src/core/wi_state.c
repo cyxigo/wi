@@ -1563,7 +1563,7 @@ _state_interpreter_loop(struct wi_state* state, int base_frame_count, bool drop_
             wi_state_push(state, receiver);
             _DISPATCH();
         }
-        _OPCODE_LABEL(NEW) : {
+        _OPCODE_LABEL(CLONE) : {
             uint16_t          count = _READ_SHORT();
             wi_value*         start = state->stack_top - count;
             struct wi_object* clone = wi_new_object(state->gc);
@@ -1573,7 +1573,7 @@ _state_interpreter_loop(struct wi_state* state, int base_frame_count, bool drop_
                 wi_value value = start[i];
 
                 if (WI_UNLIKELY(!wi_value_is_object(value))) {
-                    _ERROR("cannot use operator 'new' on a value of type %s", wi_value_type(value));
+                    _ERROR("cannot use operator '..' on a value of type %s", wi_value_type(value));
                 }
 
                 struct wi_table* fields = &wi_value_as_object(value)->fields;

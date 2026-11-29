@@ -42,6 +42,8 @@ wi_token_kind_to_string(enum wi_token_kind kind) {
             return ",";
         case WI_TOKEN_DOT:
             return ".";
+        case WI_TOKEN_DOT_DOT:
+            return "..";
         case WI_TOKEN_DOT_DOT_DOT:
             return "...";
         case WI_TOKEN_HASH:
@@ -130,10 +132,6 @@ wi_token_kind_to_string(enum wi_token_kind kind) {
             return "default";
         case WI_TOKEN_RETURN:
             return "return";
-        case WI_TOKEN_OBJECT:
-            return "object";
-        case WI_TOKEN_NEW:
-            return "new";
         case WI_TOKEN_EXPORT:
             return "export";
         case WI_TOKEN_IMPORT:
@@ -279,14 +277,7 @@ _lexer_name_kind(struct wi_lexer* lexer) {
 
             break;
         case 'n':
-            switch (lexer->start[1]) {
-                case 'u':
-                    return _lexer_check_kw(lexer, 2, 2, "ll", WI_TOKEN_NULL);
-                case 'e':
-                    return _lexer_check_kw(lexer, 2, 1, "w", WI_TOKEN_NEW);
-            }
-
-            break;
+            return _lexer_check_kw(lexer, 1, 3, "ull", WI_TOKEN_NULL);
         case 'f':
             switch (lexer->start[1]) {
                 case 'a':
@@ -317,8 +308,6 @@ _lexer_name_kind(struct wi_lexer* lexer) {
             return _lexer_check_kw(lexer, 1, 6, "efault", WI_TOKEN_DEFAULT);
         case 'r':
             return _lexer_check_kw(lexer, 1, 5, "eturn", WI_TOKEN_RETURN);
-        case 'o':
-            return _lexer_check_kw(lexer, 1, 5, "bject", WI_TOKEN_OBJECT);
     }
 
     return WI_TOKEN_NAME;
@@ -619,11 +608,8 @@ wi_lexer_next(struct wi_lexer* lexer) {
             return _lexer_make_token(lexer, WI_TOKEN_COMMA);
         case '.':
             if (_lexer_match(lexer, '.')) {
-                if (_lexer_match(lexer, '.')) {
-                    return _lexer_make_token(lexer, WI_TOKEN_DOT_DOT_DOT);
-                }
-
-                break;
+                return _lexer_make_token(lexer,
+                                         _lexer_match(lexer, '.') ? WI_TOKEN_DOT_DOT_DOT : WI_TOKEN_DOT_DOT);
             }
 
             return _lexer_make_token(lexer, WI_TOKEN_DOT);
