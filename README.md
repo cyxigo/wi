@@ -11,21 +11,21 @@
 ![Code size](https://img.shields.io/github/languages/code-size/cyxigo/wi)
 
 ```
-obj_hunter := object {
-    pounce: |self| => std::puts("${self.name} pounces on the yarn!");
+obj_hunter := .{
+    .pounce = |self| => std::puts("${self.name} pounces on the yarn!");
 };
 
-obj_sleeper := object {
-    nap: |self| => std::puts("${self.name} takes a nap in the sun.");
+obj_sleeper := .{
+    .nap = |self| => std::puts("${self.name} takes a nap in the sun.");
 };
 
-obj_cat := new obj_hunter, obj_sleeper {
-    name: "Kitty";
-    meow: |self| => std::puts("${self.name} says meow! (=^･ω･^=)");
+obj_cat := ..(obj_hunter, obj_sleeper) {
+    .name = "Kitty";
+    .meow = |self| => std::puts("${self.name} says meow! (=^･ω･^=)");
 };
 
-whiskers := new obj_cat {
-    name: "Whiskers";
+whiskers := ..(obj_cat) {
+    .name = "Whiskers";
 };
 
 whiskers->pounce(); %% Whiskers pounces on the yarn!
@@ -54,7 +54,7 @@ Other platforms such as macOS, BSD, etc. are not officially supported. Wi _may_ 
 
 ### What `beta` actually means for Wi
 
-It means **breaking syntax and API/FFI changes can happen**. But don't be scared right away! Wi v9 seriously improved on that. Right now, syntax changes are highly unlikely, and FFI/API changes only happen for a good reason (like making DX better). If anything does break, it's documented right away in the [CHANGELOG.md](https://github.com/cyxigo/wi/blob/main/CHANGELOG.md) and the wiki is updated right after.
+It means **breaking syntax and API/FFI changes can happen**. Wi is young and still finding its shape, so expect the occasional change. If anything does break, it's documented right away in the [CHANGELOG.md](https://github.com/cyxigo/wi/blob/main/CHANGELOG.md) and the wiki is updated right after.
 
 ### Thread safety
 
@@ -64,4 +64,4 @@ If you're embedding Wi, and dealing with multiple threads, just follow one simpl
 
 Wi is written by hand. For better, or worse.
 
-Some parts may still need polish, and I'm very open to suggestions – if you have one, [open an issue](https://github.com/cyxigo/wi/issues)!
+Some parts may still need polish, and I'm very open to suggestions – syntax and design feedback especially. If you have one, [open an issue](https://github.com/cyxigo/wi/issues)!
