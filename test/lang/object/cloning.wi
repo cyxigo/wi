@@ -1,20 +1,20 @@
 %% $ok
-obj_person := object {
-    name: "";
-    greet: |self| => {
+obj_person := .{
+    .name  = "";
+    .greet = |self| => {
         std::puts("Hello ${self.name}!");
     };
 };
 
-alice := new obj_person {
-    name: "Alice";
+alice := ..(obj_person) {
+    .name = "Alice";
 };
 
 alice->greet();
 
-bob := new obj_person {
-    name: "Bob";
-    job: "unemployed";
+bob := ..(obj_person) {
+    .name = "Bob";
+    .job  = "unemployed";
 };
 
 bob->greet();

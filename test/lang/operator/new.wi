@@ -1,14 +1,14 @@
 %% $ok
-obj_person := object {
-    name: "";
+obj_person := .{
+    .name = "";
 };
 
-alice := new obj_person {
-    name: "Alice";
+alice := ..(obj_person) {
+    .name = "Alice";
 };
 
-bob := new obj_person {
-    name: "Bob";
+bob := ..(obj_person) {
+    .name = "Bob";
 };
 
 std::puts(alice.name);

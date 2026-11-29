@@ -1,6 +1,6 @@
 %% $ok
-obj := object {
-    method: |self @unused, argument| => std::puts(argument);
+obj := .{
+    .method = |self @unused, argument| => std::puts(argument);
 };
 
 obj.method(obj, 2);
