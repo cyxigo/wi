@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [9.12.0-beta] - 2026-11-29
+
 ### Changed
 
 - Assigning to a field an object doesn't have now raises an error, new fields can only be added with '..'
