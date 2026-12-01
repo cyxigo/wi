@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- Scripts containing a NUL byte being silently cut off at it (reading them now fails)
+
 ## [9.12.0-beta] - 2026-11-29
 
 ### Changed

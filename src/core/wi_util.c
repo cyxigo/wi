@@ -534,10 +534,19 @@ wi_read_file(const char* path) {
         return NULL;
     }
 
-    char* buf = wi_read_stream(file, NULL);
+    int   count;
+    char* buf = wi_read_stream(file, &count);
     int   err = errno;
     fclose(file);
     errno = err;
+
+    /* in case NUL byte cuts file short */
+    if (buf && strlen(buf) != (size_t)count) {
+        free(buf);
+        errno = EILSEQ;
+        return NULL;
+    }
+
     return buf;
 }
 
