@@ -166,7 +166,6 @@ _help(void) {
     printf("    -sgc  --stress-gc         run garbage collection on every allocation\n");
     printf("    -lgc  --log-gc            log garbage collection\n");
     printf("    -nw   --no-warnings       suppress compiler warnings\n");
-    printf("    --                        treat all remaining arguments as script arguments\n");
 }
 
 static WI_NORETURN void
@@ -201,17 +200,9 @@ _parse_flags(int argc, const char** argv, wi_conf* conf, const char** path, int*
             break;
         }
 
-        if (strcmp(arg, "--") == 0) {
-            script_args = true;
-            continue;
-        }
-
         if (arg[0] != '-') {
-            if (*path) {
-                _flag_parse_error("multiple script files specified");
-            }
-
-            *path = arg;
+            *path       = arg;
+            script_args = true;
             continue;
         }
 

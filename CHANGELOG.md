@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Removed the '--' option from the CLI and the "multiple script files specified" error, arguments after the script path are never treated as options or scripts, so everything after the script path is passed as-is to the script arguments (i.e. os::args)
+
 ### Fixed
 
 - Scripts containing a NUL byte being silently cut off at it (reading them now fails)
