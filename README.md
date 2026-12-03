@@ -8,7 +8,7 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/cyxigo/wi)](https://github.com/cyxigo/wi/commits)
 [![GitHub License](https://img.shields.io/github/license/cyxigo/wi)](https://github.com/cyxigo/wi/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/docs-wiki-blue)](https://github.com/cyxigo/wi/wiki)
-![Code size](https://img.shields.io/github/languages/code-size/cyxigo/wi)
+[![Code size](https://img.shields.io/github/languages/code-size/cyxigo/wi)](https://github.com/cyxigo/wi/tree/main/src)
 
 ```
 obj_hunter := .{
