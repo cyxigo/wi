@@ -54,7 +54,7 @@ Other platforms such as macOS, BSD, etc. are not officially supported. Wi _may_ 
 
 ### What `beta` actually means for Wi
 
-It means **breaking syntax and API/FFI changes can happen**. Wi is young and still finding its shape, so expect the occasional change. If anything does break, it's documented right away in the [`CHANGELOG.md`](https://github.com/cyxigo/wi/blob/main/CHANGELOG.md) and the wiki is updated right after.
+It means **breaking syntax and API/FFI changes can happen**. Wi is young and still finding its shape, so expect the occasional change. If anything does break, it's documented right away in the [`CHANGELOG.md`](https://github.com/cyxigo/wi/blob/main/CHANGELOG.md) and the [wiki](https://github.com/cyxigo/wi/wiki) is updated right after.
 
 ### Thread safety
 
