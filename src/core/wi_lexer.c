@@ -106,6 +106,10 @@ wi_token_kind_to_string(enum wi_token_kind kind) {
             return "<<";
         case WI_TOKEN_LESS_EQUAL:
             return "<=";
+        case WI_TOKEN_OBJ_OPEN:
+            return "<|";
+        case WI_TOKEN_OBJ_CLOSE:
+            return "|>";
         case WI_TOKEN_IF:
             return "if";
         case WI_TOKEN_ELSE:
@@ -630,7 +634,13 @@ wi_lexer_next(struct wi_lexer* lexer) {
         case '&':
             return _lexer_make_token(lexer, _lexer_match(lexer, '&') ? WI_TOKEN_AMPER_AMPER : WI_TOKEN_AMPER);
         case '|':
-            return _lexer_make_token(lexer, _lexer_match(lexer, '|') ? WI_TOKEN_PIPE_PIPE : WI_TOKEN_PIPE);
+            if (_lexer_match(lexer, '|')) {
+                return _lexer_make_token(lexer, WI_TOKEN_PIPE_PIPE);
+            } else if (_lexer_match(lexer, '>')) {
+                return _lexer_make_token(lexer, WI_TOKEN_OBJ_CLOSE);
+            }
+
+            return _lexer_make_token(lexer, WI_TOKEN_PIPE);
         case '^':
             return _lexer_make_token(lexer, WI_TOKEN_CARET);
         case '~':
@@ -666,6 +676,8 @@ wi_lexer_next(struct wi_lexer* lexer) {
                 return _lexer_make_token(lexer, WI_TOKEN_LESS_LESS);
             } else if (_lexer_match(lexer, '=')) {
                 return _lexer_make_token(lexer, WI_TOKEN_LESS_EQUAL);
+            } else if (_lexer_match(lexer, '|')) {
+                return _lexer_make_token(lexer, WI_TOKEN_OBJ_OPEN);
             }
 
             return _lexer_make_token(lexer, WI_TOKEN_LESS);

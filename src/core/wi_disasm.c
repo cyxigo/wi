@@ -213,7 +213,7 @@ _prototype_disasm_instr(struct wi_state* state, struct wi_prototype* prototype, 
         case WI_OP_RETURN:
             return _simple_instr(state, offset, "return");
         case WI_OP_PUSH_OBJECT:
-            return _short_instr(state, "push_object", "field count", prototype, offset);
+            return _simple_instr(state, offset, "push_object");
         case WI_OP_INIT_FIELD:
             return _constant_instr(state, "init_field", "field name", prototype, offset);
         case WI_OP_SET_FIELD:
@@ -222,8 +222,8 @@ _prototype_disasm_instr(struct wi_state* state, struct wi_prototype* prototype, 
             return _constant_instr(state, "get_field", "field name", prototype, offset);
         case WI_OP_LOAD_METHOD:
             return _constant_instr(state, "load_method", "method name", prototype, offset);
-        case WI_OP_CLONE:
-            return _short_instr(state, "clone", "object count", prototype, offset);
+        case WI_OP_MERGE:
+            return _simple_instr(state, offset, "merge");
         case WI_OP_IMPORT:
             return _constant_instr(state, "import", "path", prototype, offset);
         case WI_OP_GET_MODULE_VAR:

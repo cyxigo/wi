@@ -119,6 +119,9 @@ enum wi_token_kind {
     WI_TOKEN_LESS_LESS,
     WI_TOKEN_LESS_EQUAL,
 
+    WI_TOKEN_OBJ_OPEN,  /* <| */
+    WI_TOKEN_OBJ_CLOSE, /* |> */
+
     WI_TOKEN_IF,
     WI_TOKEN_ELSE,
     WI_TOKEN_NULL,

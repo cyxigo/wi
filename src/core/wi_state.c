@@ -1498,22 +1498,8 @@ _state_interpreter_loop(struct wi_state* state, int base_frame_count, bool drop_
             _DISPATCH();
         }
         _OPCODE_LABEL(PUSH_OBJECT) : {
-            uint16_t          field_count = _READ_SHORT();
-            struct wi_object* object      = wi_new_object(state->gc);
-            WI_GC_PUSH_ROOT(state->gc, object);
-            wi_table_reserve(&object->fields, field_count);
-
-            wi_value* field_start = state->stack_top - field_count * 2;
-
-            for (uint16_t i = 0; i < field_count; i++) {
-                wi_value name  = field_start[i * 2];
-                wi_value value = field_start[i * 2 + 1];
-                wi_table_set(&object->fields, name, value);
-            }
-
-            state->stack_top = field_start;
+            struct wi_object* object = wi_new_object(state->gc);
             wi_state_push(state, WI_MAKE_BOX_VALUE(object));
-            wi_gc_pop_root(state->gc);
             _DISPATCH();
         }
         _OPCODE_LABEL(INIT_FIELD) : {
@@ -1563,39 +1549,36 @@ _state_interpreter_loop(struct wi_state* state, int base_frame_count, bool drop_
             wi_state_push(state, receiver);
             _DISPATCH();
         }
-        _OPCODE_LABEL(CLONE) : {
-            uint16_t          count = _READ_SHORT();
-            wi_value*         start = state->stack_top - count;
-            struct wi_object* clone = wi_new_object(state->gc);
-            WI_GC_PUSH_ROOT(state->gc, clone);
+        _OPCODE_LABEL(MERGE) : {
+            wi_value source = wi_state_top(state);
 
-            for (uint16_t i = 0; i < count; i++) {
-                wi_value value = start[i];
+            if (WI_UNLIKELY(!wi_value_is_object(source))) {
+                _ERROR("cannot use operator '..' on a value of type %s", wi_value_type(source));
+            }
 
-                if (WI_UNLIKELY(!wi_value_is_object(value))) {
-                    _ERROR("cannot use operator '..' on a value of type %s", wi_value_type(value));
+            struct wi_object* target = wi_value_as_object(wi_state_peek(state, 1));
+            struct wi_table*  fields = &wi_value_as_object(source)->fields;
+
+            /* nothing in the target yet (the usual ..base; first line) gets fast copying */
+            if (target->fields.count == 0) {
+                wi_table_copy(fields, &target->fields);
+
+                if (target->box.is_old && !target->box.is_remembered) {
+                    wi_gc_remember(state->gc, &target->box);
                 }
+            } else {
+                wi_table_reserve(&target->fields, fields->live_count);
 
-                struct wi_table* fields = &wi_value_as_object(value)->fields;
-
-                /* first object gets fast copying and the rest just lay on top of it */
-                if (i == 0) {
-                    wi_table_copy(fields, &clone->fields);
-                    continue;
-                }
-
-                for (int j = 0; j < fields->capacity; j++) {
-                    struct wi_entry* entry = &fields->entries[j];
+                for (int i = 0; i < fields->capacity; i++) {
+                    struct wi_entry* entry = &fields->entries[i];
 
                     if (!wi_value_is_empty(entry->key)) {
-                        wi_table_set(&clone->fields, entry->key, entry->value);
+                        WI_GC_TABLE_SET(state->gc, target, &target->fields, entry->key, entry->value);
                     }
                 }
             }
 
-            state->stack_top = start;
-            wi_state_push(state, WI_MAKE_BOX_VALUE(clone));
-            wi_gc_pop_root(state->gc);
+            wi_state_drop(state);
             _DISPATCH();
         }
         _OPCODE_LABEL(IMPORT) : {

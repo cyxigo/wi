@@ -1293,52 +1293,16 @@ _compiler_field_value(struct wi_compiler* compiler, struct wi_token name) {
 static void
 _compiler_object_expr(struct wi_compiler* compiler, bool can_assign) {
     WI_UNUSED(can_assign);
-    uint16_t field_count = 0;
-    wi_parser_expect(compiler->parser, WI_TOKEN_OPEN_BRACE);
+    _compiler_emit_opcode(compiler, WI_OP_PUSH_OBJECT);
 
-    while (!wi_parser_is_at_block_end(compiler->parser)) {
-        if (field_count == UINT16_MAX) {
-            wi_parser_error_limit(compiler->parser, "fields in an object", UINT16_MAX);
+    while (!wi_parser_check(compiler->parser, WI_TOKEN_OBJ_CLOSE) && !wi_parser_is_at_end(compiler->parser)) {
+        if (wi_parser_match(compiler->parser, WI_TOKEN_DOT_DOT)) {
+            _compiler_expr(compiler);
+            wi_parser_expect(compiler->parser, WI_TOKEN_SEMICOLON);
+            _compiler_emit_opcode(compiler, WI_OP_MERGE);
+            continue;
         }
 
-        wi_parser_expect(compiler->parser, WI_TOKEN_DOT);
-        struct wi_token name     = wi_parser_expect(compiler->parser, WI_TOKEN_NAME);
-        uint16_t        constant = _compiler_name_constant(compiler, name);
-        _compiler_emit_opcode_short(compiler, WI_OP_PUSH, constant);
-        _compiler_field_value(compiler, name);
-        field_count++;
-    }
-
-    wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_BRACE);
-    _compiler_emit_opcode_short(compiler, WI_OP_PUSH_OBJECT, field_count);
-    compiler->slot_count -= field_count * 2;
-}
-
-static void
-_compiler_clone_expr(struct wi_compiler* compiler, bool can_assign) {
-    WI_UNUSED(can_assign);
-    wi_parser_expect(compiler->parser, WI_TOKEN_OPEN_PAREN);
-    uint16_t count = 0;
-
-    do {
-        _compiler_expr(compiler);
-
-        if (count == UINT16_MAX) {
-            wi_parser_error_limit(compiler->parser, "objects merged in a '..' expression", UINT16_MAX);
-        }
-
-        count++;
-    } while (wi_parser_match(compiler->parser, WI_TOKEN_COMMA));
-
-    wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_PAREN);
-    _compiler_emit_opcode_short(compiler, WI_OP_CLONE, count);
-
-    if (!wi_parser_match(compiler->parser, WI_TOKEN_OPEN_BRACE)) {
-        compiler->slot_count -= count;
-        return;
-    }
-
-    while (!wi_parser_is_at_block_end(compiler->parser)) {
         wi_parser_expect(compiler->parser, WI_TOKEN_DOT);
         struct wi_token name     = wi_parser_expect(compiler->parser, WI_TOKEN_NAME);
         uint16_t        constant = _compiler_name_constant(compiler, name);
@@ -1346,8 +1310,7 @@ _compiler_clone_expr(struct wi_compiler* compiler, bool can_assign) {
         _compiler_emit_opcode_short(compiler, WI_OP_INIT_FIELD, constant);
     }
 
-    wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_BRACE);
-    compiler->slot_count -= count;
+    wi_parser_expect(compiler->parser, WI_TOKEN_OBJ_CLOSE);
 }
 
 /*
@@ -1631,8 +1594,8 @@ static struct _parse_rule _g_rules[] = {
     [WI_TOKEN_CLOSE_BRACE]     = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_SEMICOLON]       = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_COMMA]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_DOT]             = {_compiler_object_expr,   _compiler_field_expr,          _PREC_CALL      },
-    [WI_TOKEN_DOT_DOT]         = {_compiler_clone_expr,    NULL,                          _PREC_NONE      },
+    [WI_TOKEN_DOT]             = {NULL,                    _compiler_field_expr,          _PREC_CALL      },
+    [WI_TOKEN_DOT_DOT]         = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_DOT_DOT_DOT]     = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_HASH]            = {_compiler_unary_expr,    NULL,                          _PREC_NONE      },
     [WI_TOKEN_AT]              = {NULL,                    NULL,                          _PREC_NONE      },
@@ -1664,6 +1627,8 @@ static struct _parse_rule _g_rules[] = {
     [WI_TOKEN_LESS]            = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
     [WI_TOKEN_LESS_LESS]       = {NULL,                    _compiler_binary_expr,         _PREC_SHIFT     },
     [WI_TOKEN_LESS_EQUAL]      = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
+    [WI_TOKEN_OBJ_OPEN]        = {_compiler_object_expr,   NULL,                          _PREC_NONE      },
+    [WI_TOKEN_OBJ_CLOSE]       = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_IF]              = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_ELSE]            = {NULL,                    NULL,                          _PREC_NONE      },
     [WI_TOKEN_NULL]            = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
