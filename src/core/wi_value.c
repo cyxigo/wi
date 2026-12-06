@@ -20,7 +20,8 @@ _print_bytes(struct wi_state* state, char* buf, int count) {
         char* nul = memchr(ptr, '\0', (size_t)(end - ptr));
 
         if (!nul) {
-            wi_printf(state, state->out, "%.*s", (int)(end - ptr), ptr);
+            /* if we don't have a random NUL byte we can just pass the buffer directly */
+            state->out(state, ptr);
             return;
         }
 
