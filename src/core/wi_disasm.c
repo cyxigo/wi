@@ -213,7 +213,7 @@ _prototype_disasm_instr(struct wi_state* state, struct wi_prototype* prototype, 
         case WI_OP_RETURN:
             return _simple_instr(state, offset, "return");
         case WI_OP_PUSH_OBJECT:
-            return _simple_instr(state, offset, "push_object");
+            return _short_instr(state, "push_object", "field count", prototype, offset);
         case WI_OP_INIT_FIELD:
             return _constant_instr(state, "init_field", "field name", prototype, offset);
         case WI_OP_SET_FIELD:

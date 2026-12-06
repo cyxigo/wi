@@ -1498,8 +1498,10 @@ _state_interpreter_loop(struct wi_state* state, int base_frame_count, bool drop_
             _DISPATCH();
         }
         _OPCODE_LABEL(PUSH_OBJECT) : {
+            uint16_t          count  = _READ_SHORT();
             struct wi_object* object = wi_new_object(state->gc);
             wi_state_push(state, WI_MAKE_BOX_VALUE(object));
+            wi_table_reserve(&object->fields, count);
             _DISPATCH();
         }
         _OPCODE_LABEL(INIT_FIELD) : {

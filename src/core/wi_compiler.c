@@ -1293,10 +1293,16 @@ _compiler_field_value(struct wi_compiler* compiler, struct wi_token name) {
 static void
 _compiler_object_expr(struct wi_compiler* compiler, bool can_assign) {
     WI_UNUSED(can_assign);
-    _compiler_emit_opcode(compiler, WI_OP_PUSH_OBJECT);
+    _compiler_emit_opcode_short(compiler, WI_OP_PUSH_OBJECT, 0);
+
+    /* the field count is only known after the fields, so it gets patched in */
+    int      count_offset = compiler->code->bytes.count - 2;
+    uint16_t count        = 0;
+    bool     has_merge    = false;
 
     while (!wi_parser_check(compiler->parser, WI_TOKEN_OBJ_CLOSE) && !wi_parser_is_at_end(compiler->parser)) {
         if (wi_parser_match(compiler->parser, WI_TOKEN_DOT_DOT)) {
+            has_merge = true;
             _compiler_expr(compiler);
             wi_parser_expect(compiler->parser, WI_TOKEN_SEMICOLON);
             _compiler_emit_opcode(compiler, WI_OP_MERGE);
@@ -1304,13 +1310,21 @@ _compiler_object_expr(struct wi_compiler* compiler, bool can_assign) {
         }
 
         wi_parser_expect(compiler->parser, WI_TOKEN_DOT);
-        struct wi_token name     = wi_parser_expect(compiler->parser, WI_TOKEN_NAME);
-        uint16_t        constant = _compiler_name_constant(compiler, name);
+        struct wi_token name = wi_parser_expect(compiler->parser, WI_TOKEN_NAME);
+
+        if (count == UINT16_MAX) {
+            wi_parser_error_limit(compiler->parser, "fields in an object expression", UINT16_MAX);
+        }
+
+        count++;
+        uint16_t constant = _compiler_name_constant(compiler, name);
         _compiler_field_value(compiler, name);
         _compiler_emit_opcode_short(compiler, WI_OP_INIT_FIELD, constant);
     }
 
     wi_parser_expect(compiler->parser, WI_TOKEN_OBJ_CLOSE);
+    /* a merge replaces the whole table when it comes first, so reserving would be wasted */
+    wi_code_set_short(compiler->code, count_offset, has_merge ? 0 : count);
 }
 
 /*
