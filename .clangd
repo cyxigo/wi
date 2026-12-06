@@ -4,3 +4,10 @@ CompileFlags:
 
 Completion:
   HeaderInsertion: Never
+
+If:
+  PathMatch: src/core/wi_opcode.h
+Diagnostics:
+  Suppress: "*"
+Index:
+  Background: Skip
