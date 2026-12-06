@@ -9,6 +9,7 @@
 ### Fixed
 
 - Scripts containing a NUL byte being silently cut off at it (reading them now fails)
+- Stale --help message
 
 ## [9.12.0-beta] - 2026-11-29
 

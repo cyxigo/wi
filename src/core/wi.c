@@ -158,7 +158,7 @@ _read_file(const char* path) {
 
 static void
 _help(void) {
-    printf("usage: %s [script] [options]\n", _g_exec);
+    printf("usage: %s [options] [script] [args]\n", _g_exec);
     printf("options:\n");
     printf("    -h    --help              show this help message\n");
     printf("    -v    --version           show version information\n");
