@@ -81,9 +81,12 @@ wi_gc_pop_root(struct wi_gc* gc) {
     gc->temp_root_count--;
 }
 
+/* wi_conf_is_set isn't always inlined and this runs on every allocation */
+#define WI_GC_FLAG(gc, flag) ((*(gc)->conf & ((wi_conf)1 << (flag))) != 0)
+
 WI_INLINE bool
 wi_log_gc(struct wi_gc* gc) {
-    return wi_conf_is_set(gc->conf, WI_CONF_LOG_GC);
+    return WI_GC_FLAG(gc, WI_CONF_LOG_GC);
 }
 
 void*
