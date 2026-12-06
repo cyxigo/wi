@@ -2,7 +2,7 @@ main := || => {
     start := os::clock();
     n := 100000;
     val := true;
-    t := .{
+    t := <|
         .state = val;
         .value  = |self| => {
             return self.state;
@@ -11,7 +11,7 @@ main := || => {
             self.state = !self.state;
             return self;
         };
-    };
+    |>;
 
     for (i := 0; i < n; i = i + 1) {
         val = t->activate()->value();
@@ -27,7 +27,8 @@ main := || => {
     }
 
     std::puts(t->value());
-    nt := ..(t) {
+    nt := <|
+        ..t;
         .state     = val;
         .count_max = 3;
         .count     = 0;
@@ -41,7 +42,7 @@ main := || => {
 
             return self;
         };
-    };
+    |>;
 
     for (i := 0; i < n; i = i + 1) {
         val = nt->activate()->value();
