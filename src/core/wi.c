@@ -79,7 +79,8 @@ _repl_append_line(char* buf, size_t* buf_len, char* line) {
     char*  new_buf        = (char*)realloc(buf, new_buf_offset + line_len + 1);
 
     if (!new_buf) {
-        fprintf(stderr, "%s: out of memory: failed to allocate the repl input buffer\n", _g_exec);
+        fprintf(stderr, "%s: out of memory: failed to allocate the repl input buffer (_repl_append_line)\n",
+                _g_exec);
         free(buf);
         free(line);
         _delete_g_state();
@@ -299,7 +300,7 @@ main(int argc, const char** argv) {
 
     if (!argv) {
         /* can't use _g_exec here since welp... it's argv[0] */
-        fprintf(stderr, "wi: out of memory: failed to convert arguments to utf-8\n");
+        fprintf(stderr, "wi: out of memory: failed to convert arguments to utf-8 (main)\n");
         return EXIT_FAILURE;
     }
 #endif
@@ -316,7 +317,7 @@ main(int argc, const char** argv) {
     _g_state = wi_new_state(&conf);
 
     if (!_g_state) {
-        fprintf(stderr, "%s: out of memory: failed to allocate a state\n", _g_exec);
+        fprintf(stderr, "%s: out of memory: failed to allocate a state (main)\n", _g_exec);
         return EXIT_FAILURE;
     }
 
