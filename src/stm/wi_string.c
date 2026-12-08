@@ -194,9 +194,9 @@ _string_replace(struct wi_state* state, uint8_t arg_count) {
     int   count;
     char* string = wi_arg_string(state, 1, &count, NULL);
     int   old_count;
-    char* old = wi_arg_string(state, 2, &old_count, NULL);
+    char* old_buf = wi_arg_string(state, 2, &old_count, NULL);
     int   new_count;
-    char* new = wi_arg_string(state, 3, &new_count, NULL);
+    char* new_buf = wi_arg_string(state, 3, &new_count, NULL);
 
     if (old_count == 0) {
         wi_push_arg(state, 1);
@@ -210,8 +210,8 @@ _string_replace(struct wi_state* state, uint8_t arg_count) {
     int i = 0;
 
     while (i < count) {
-        if (i + old_count <= count && memcmp(string + i, old, (size_t)old_count) == 0) {
-            wi_char_buf_append(&buf, new, new_count);
+        if (i + old_count <= count && memcmp(string + i, old_buf, (size_t)old_count) == 0) {
+            wi_char_buf_append(&buf, new_buf, new_count);
             i += old_count;
         } else {
             wi_char_buf_add(&buf, string[i]);

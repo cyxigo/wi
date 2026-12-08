@@ -111,13 +111,13 @@ wi_printf(struct wi_state* state, wi_print_fn fn, const char* format, ...) {
 char*
 wi_strdup(const char* src) {
     size_t len = strlen(src) + 1;
-    void* new  = malloc(len);
+    void*  buf = malloc(len);
 
-    if (!new) {
+    if (!buf) {
         return NULL;
     }
 
-    return memcpy(new, src, len);
+    return memcpy(buf, src, len);
 }
 
 /*
@@ -217,17 +217,17 @@ wi_remove(const char* path) {
 }
 
 int
-wi_rename(const char* old, const char* new) {
+wi_rename(const char* old_name, const char* new_name) {
 #ifdef _WIN32
-    wchar_t* wold = wi_utf8_to_wide(old);
-    wchar_t* wnew = wi_utf8_to_wide(new);
+    wchar_t* wold = wi_utf8_to_wide(old_name);
+    wchar_t* wnew = wi_utf8_to_wide(new_name);
     /* POSIX rename replaces the destination, _wrename refuses to, so we do some trickery again... */
     int result = wold && wnew && MoveFileExW(wold, wnew, MOVEFILE_REPLACE_EXISTING) ? 0 : -1;
     free(wold);
     free(wnew);
     return result;
 #else
-    return rename(old, new);
+    return rename(old_name, new_name);
 #endif /* _WIN32 */
 }
 

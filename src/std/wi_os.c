@@ -190,9 +190,9 @@ _os_remove(struct wi_state* state, uint8_t arg_count) {
 static void
 _os_rename(struct wi_state* state, uint8_t arg_count) {
     WI_UNUSED(arg_count);
-    char* old = wi_arg_string(state, 1, NULL, NULL);
-    char* new = wi_arg_string(state, 2, NULL, NULL);
-    wi_push_bool(state, wi_rename(old, new) == 0);
+    char* old_name = wi_arg_string(state, 1, NULL, NULL);
+    char* new_name = wi_arg_string(state, 2, NULL, NULL);
+    wi_push_bool(state, wi_rename(old_name, new_name) == 0);
 }
 
 static void

@@ -67,7 +67,7 @@ wi_fopen(const char* path, const char* mode);
 int
 wi_remove(const char* path);
 int
-wi_rename(const char* old, const char* new);
+wi_rename(const char* old_name, const char* new_name);
 bool
 wi_is_dir(const char* path);
 bool
