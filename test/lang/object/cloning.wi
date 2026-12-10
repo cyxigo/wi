@@ -1,23 +1,23 @@
 %% $ok
-obj_person := <|
-    .name  = "";
-    .greet = |self| => {
+obj_person := @{
+    name  = "";
+    greet = |self| => {
         std::puts("Hello ${self.name}!");
     };
-|>;
+};
 
-alice := <|
+alice := @{
     ..obj_person;
-    .name = "Alice";
-|>;
+    name = "Alice";
+};
 
 alice->greet();
 
-bob := <|
+bob := @{
     ..obj_person;
-    .name = "Bob";
-    .job  = "unemployed";
-|>;
+    name = "Bob";
+    job  = "unemployed";
+};
 
 bob->greet();
 std::puts(bob.job);

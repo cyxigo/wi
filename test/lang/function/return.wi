@@ -1,5 +1,5 @@
 %% $ok
-f1 := |x @unused| => {
+f1 := |x unused| => {
 };
 
 std::puts(f1(10));

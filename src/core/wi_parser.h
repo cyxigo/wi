@@ -62,13 +62,13 @@ bool
 wi_parser_check(struct wi_parser* parser, enum wi_token_kind kind);
 
 /*
-    check NAME := and NAME @
+    check NAME := and NAME NAME (attributes)
     both, unmistakably, are variable declarations
 */
 WI_INLINE bool
 wi_parser_check_decl(struct wi_parser* parser) {
     return wi_parser_check(parser, WI_TOKEN_NAME) &&
-           (parser->next.kind == WI_TOKEN_COLON_EQUAL || parser->next.kind == WI_TOKEN_AT);
+           (parser->next.kind == WI_TOKEN_COLON_EQUAL || parser->next.kind == WI_TOKEN_NAME);
 }
 
 bool
