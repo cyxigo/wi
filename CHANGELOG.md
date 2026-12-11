@@ -6,6 +6,7 @@
 - Objects are now written @{ field = value; }, '@{ }' is the empty object
 - '..(a, b) { .field = value; }' is now '@{ ..a; ..b; field := value; }'
 - Attributes are now written as plain names after the variable instead of with '@' (x const := 1;)
+- Maps are now written ["key": value], [:] is the empty map
 
 ### Fixed
 

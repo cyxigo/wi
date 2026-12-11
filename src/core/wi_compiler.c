@@ -1,8 +1,7 @@
+#include <stdio.h>
 #ifndef _WIN32
     #define _POSIX_C_SOURCE 200809L
 #endif
-
-#include "wi_compiler.h"
 
 #include <setjmp.h>
 #include <stdarg.h>
@@ -11,6 +10,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "wi_compiler.h"
 
 #ifdef _WIN32
     #define WIN32_LEAN_AND_MEAN
@@ -1042,16 +1043,31 @@ _compiler_call_expr(struct wi_compiler* compiler, bool can_assign) {
 }
 
 static void
-_compiler_array_expr(struct wi_compiler* compiler, bool can_assign) {
+_compiler_collection_expr(struct wi_compiler* compiler, bool can_assign) {
     WI_UNUSED(can_assign);
-    uint16_t count = 0;
+    uint16_t count  = 0;
+    bool     is_map = false;
 
-    if (!wi_parser_check(compiler->parser, WI_TOKEN_CLOSE_BRACKET)) {
+    if (wi_parser_match(compiler->parser, WI_TOKEN_COLON)) {
+        is_map = true; /* [:] */
+    } else if (!wi_parser_check(compiler->parser, WI_TOKEN_CLOSE_BRACKET)) {
         do {
             _compiler_expr(compiler);
 
+            if (count == 0) {
+                is_map = wi_parser_match(compiler->parser, WI_TOKEN_COLON);
+            } else if (is_map) {
+                wi_parser_expect(compiler->parser, WI_TOKEN_COLON);
+            }
+
+            if (is_map) {
+                _compiler_expr(compiler);
+            }
+
             if (count == UINT16_MAX) {
-                wi_parser_error_limit(compiler->parser, "items in an array expression", UINT16_MAX);
+                wi_parser_error_limit(compiler->parser,
+                                      is_map ? "entries in a map expression" : "items in an array expression",
+                                      UINT16_MAX);
             }
 
             count++;
@@ -1060,8 +1076,8 @@ _compiler_array_expr(struct wi_compiler* compiler, bool can_assign) {
     }
 
     wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_BRACKET);
-    _compiler_emit_opcode_short(compiler, WI_OP_PUSH_ARRAY, count);
-    compiler->slot_count -= count;
+    _compiler_emit_opcode_short(compiler, is_map ? WI_OP_PUSH_MAP : WI_OP_PUSH_ARRAY, count);
+    compiler->slot_count -= is_map ? count * 2 : count;
 }
 
 static void
@@ -1076,31 +1092,6 @@ _compiler_subscript_expr(struct wi_compiler* compiler, bool can_assign) {
 
     _compiler_expr(compiler);
     _compiler_emit_opcode(compiler, WI_OP_SUBSCRIPT_SET);
-}
-
-static void
-_compiler_map_expr(struct wi_compiler* compiler, bool can_assign) {
-    WI_UNUSED(can_assign);
-    uint16_t count = 0;
-
-    if (!wi_parser_check(compiler->parser, WI_TOKEN_CLOSE_BRACE)) {
-        do {
-            _compiler_expr(compiler);
-            wi_parser_expect(compiler->parser, WI_TOKEN_COLON);
-            _compiler_expr(compiler);
-
-            if (count == UINT16_MAX) {
-                wi_parser_error_limit(compiler->parser, "entries in a map expression", UINT16_MAX);
-            }
-
-            count++;
-        } while (wi_parser_match(compiler->parser, WI_TOKEN_COMMA) &&
-                 !wi_parser_check(compiler->parser, WI_TOKEN_CLOSE_BRACE));
-    }
-
-    wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_BRACE);
-    _compiler_emit_opcode_short(compiler, WI_OP_PUSH_MAP, count);
-    compiler->slot_count -= count * 2;
 }
 
 static void
@@ -1594,70 +1585,70 @@ _compiler_import_expr(struct wi_compiler* compiler, bool can_assign) {
 }
 
 static struct _parse_rule _g_rules[] = {
-    [WI_TOKEN_BLANK]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_NAME]            = {_compiler_var_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_REAL]            = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_STRING]          = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_RAW_STRING]      = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_INTERP]          = {_compiler_interp_expr,   NULL,                          _PREC_NONE      },
-    [WI_TOKEN_OPEN_PAREN]      = {_compiler_group_expr,    _compiler_call_expr,           _PREC_CALL      },
-    [WI_TOKEN_CLOSE_PAREN]     = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_OPEN_BRACKET]    = {_compiler_array_expr,    _compiler_subscript_expr,      _PREC_CALL      },
-    [WI_TOKEN_CLOSE_BRACKET]   = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_OPEN_BRACE]      = {_compiler_map_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_CLOSE_BRACE]     = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_SEMICOLON]       = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_COMMA]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_DOT]             = {NULL,                    _compiler_field_expr,          _PREC_CALL      },
-    [WI_TOKEN_DOT_DOT]         = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_DOT_DOT_DOT]     = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_HASH]            = {_compiler_unary_expr,    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_AT]              = {_compiler_object_expr,   NULL,                          _PREC_NONE      },
-    [WI_TOKEN_ARROW]           = {NULL,                    _compiler_invoke_expr,         _PREC_CALL      },
-    [WI_TOKEN_FAT_ARROW]       = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_PERCENT]         = {NULL,                    _compiler_binary_expr,         _PREC_FACTOR    },
-    [WI_TOKEN_PLUS]            = {NULL,                    _compiler_binary_expr,         _PREC_TERM      },
-    [WI_TOKEN_MINUS]           = {_compiler_unary_expr,    _compiler_binary_expr,         _PREC_TERM      },
-    [WI_TOKEN_STAR]            = {NULL,                    _compiler_binary_expr,         _PREC_FACTOR    },
-    [WI_TOKEN_STAR_STAR]       = {NULL,                    _compiler_binary_expr,         _PREC_POWER     },
-    [WI_TOKEN_SLASH]           = {NULL,                    _compiler_binary_expr,         _PREC_FACTOR    },
-    [WI_TOKEN_SLASH_SLASH]     = {NULL,                    _compiler_binary_expr,         _PREC_FACTOR    },
-    [WI_TOKEN_AMPER]           = {NULL,                    _compiler_binary_expr,         _PREC_BIT_AND   },
-    [WI_TOKEN_AMPER_AMPER]     = {NULL,                    _compiler_logic_expr,          _PREC_AND       },
-    [WI_TOKEN_PIPE]            = {_compiler_function_expr, _compiler_binary_expr,         _PREC_BIT_OR    },
-    [WI_TOKEN_PIPE_PIPE]       = {_compiler_function_expr, _compiler_logic_expr,          _PREC_OR        },
-    [WI_TOKEN_CARET]           = {NULL,                    _compiler_binary_expr,         _PREC_BIT_XOR   },
-    [WI_TOKEN_TILDE]           = {_compiler_unary_expr,    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_EQUAL]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_EQUAL_EQUAL]     = {NULL,                    _compiler_binary_expr,         _PREC_EQUALITY  },
-    [WI_TOKEN_BANG]            = {_compiler_unary_expr,    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_BANG_EQUAL]      = {NULL,                    _compiler_binary_expr,         _PREC_EQUALITY  },
-    [WI_TOKEN_COLON]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_COLON_COLON]     = {NULL,                    _compiler_get_module_var_expr, _PREC_CALL      },
-    [WI_TOKEN_COLON_EQUAL]     = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_GREATER]         = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
-    [WI_TOKEN_GREATER_GREATER] = {NULL,                    _compiler_binary_expr,         _PREC_SHIFT     },
-    [WI_TOKEN_GREATER_EQUAL]   = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
-    [WI_TOKEN_LESS]            = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
-    [WI_TOKEN_LESS_LESS]       = {NULL,                    _compiler_binary_expr,         _PREC_SHIFT     },
-    [WI_TOKEN_LESS_EQUAL]      = {NULL,                    _compiler_binary_expr,         _PREC_COMPARISON},
-    [WI_TOKEN_IF]              = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_ELSE]            = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_NULL]            = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_TRUE]            = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_FALSE]           = {_compiler_lit_expr,      NULL,                          _PREC_NONE      },
-    [WI_TOKEN_WHILE]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_FOR]             = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_BREAK]           = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_CONTINUE]        = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_SWITCH]          = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_CASE]            = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_DEFAULT]         = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_RETURN]          = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_EXPORT]          = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_IMPORT]          = {_compiler_import_expr,   NULL,                          _PREC_NONE      },
-    [WI_TOKEN_EOF]             = {NULL,                    NULL,                          _PREC_NONE      },
-    [WI_TOKEN_ERROR]           = {NULL,                    NULL,                          _PREC_NONE      },
+    [WI_TOKEN_BLANK]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_NAME]            = {_compiler_var_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_REAL]            = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_STRING]          = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_RAW_STRING]      = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_INTERP]          = {_compiler_interp_expr,     NULL,                          _PREC_NONE      },
+    [WI_TOKEN_OPEN_PAREN]      = {_compiler_group_expr,      _compiler_call_expr,           _PREC_CALL      },
+    [WI_TOKEN_CLOSE_PAREN]     = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_OPEN_BRACKET]    = {_compiler_collection_expr, _compiler_subscript_expr,      _PREC_CALL      },
+    [WI_TOKEN_CLOSE_BRACKET]   = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_OPEN_BRACE]      = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_CLOSE_BRACE]     = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_SEMICOLON]       = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_COMMA]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_DOT]             = {NULL,                      _compiler_field_expr,          _PREC_CALL      },
+    [WI_TOKEN_DOT_DOT]         = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_DOT_DOT_DOT]     = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_HASH]            = {_compiler_unary_expr,      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_AT]              = {_compiler_object_expr,     NULL,                          _PREC_NONE      },
+    [WI_TOKEN_ARROW]           = {NULL,                      _compiler_invoke_expr,         _PREC_CALL      },
+    [WI_TOKEN_FAT_ARROW]       = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_PERCENT]         = {NULL,                      _compiler_binary_expr,         _PREC_FACTOR    },
+    [WI_TOKEN_PLUS]            = {NULL,                      _compiler_binary_expr,         _PREC_TERM      },
+    [WI_TOKEN_MINUS]           = {_compiler_unary_expr,      _compiler_binary_expr,         _PREC_TERM      },
+    [WI_TOKEN_STAR]            = {NULL,                      _compiler_binary_expr,         _PREC_FACTOR    },
+    [WI_TOKEN_STAR_STAR]       = {NULL,                      _compiler_binary_expr,         _PREC_POWER     },
+    [WI_TOKEN_SLASH]           = {NULL,                      _compiler_binary_expr,         _PREC_FACTOR    },
+    [WI_TOKEN_SLASH_SLASH]     = {NULL,                      _compiler_binary_expr,         _PREC_FACTOR    },
+    [WI_TOKEN_AMPER]           = {NULL,                      _compiler_binary_expr,         _PREC_BIT_AND   },
+    [WI_TOKEN_AMPER_AMPER]     = {NULL,                      _compiler_logic_expr,          _PREC_AND       },
+    [WI_TOKEN_PIPE]            = {_compiler_function_expr,   _compiler_binary_expr,         _PREC_BIT_OR    },
+    [WI_TOKEN_PIPE_PIPE]       = {_compiler_function_expr,   _compiler_logic_expr,          _PREC_OR        },
+    [WI_TOKEN_CARET]           = {NULL,                      _compiler_binary_expr,         _PREC_BIT_XOR   },
+    [WI_TOKEN_TILDE]           = {_compiler_unary_expr,      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_EQUAL]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_EQUAL_EQUAL]     = {NULL,                      _compiler_binary_expr,         _PREC_EQUALITY  },
+    [WI_TOKEN_BANG]            = {_compiler_unary_expr,      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_BANG_EQUAL]      = {NULL,                      _compiler_binary_expr,         _PREC_EQUALITY  },
+    [WI_TOKEN_COLON]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_COLON_COLON]     = {NULL,                      _compiler_get_module_var_expr, _PREC_CALL      },
+    [WI_TOKEN_COLON_EQUAL]     = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_GREATER]         = {NULL,                      _compiler_binary_expr,         _PREC_COMPARISON},
+    [WI_TOKEN_GREATER_GREATER] = {NULL,                      _compiler_binary_expr,         _PREC_SHIFT     },
+    [WI_TOKEN_GREATER_EQUAL]   = {NULL,                      _compiler_binary_expr,         _PREC_COMPARISON},
+    [WI_TOKEN_LESS]            = {NULL,                      _compiler_binary_expr,         _PREC_COMPARISON},
+    [WI_TOKEN_LESS_LESS]       = {NULL,                      _compiler_binary_expr,         _PREC_SHIFT     },
+    [WI_TOKEN_LESS_EQUAL]      = {NULL,                      _compiler_binary_expr,         _PREC_COMPARISON},
+    [WI_TOKEN_IF]              = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_ELSE]            = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_NULL]            = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_TRUE]            = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_FALSE]           = {_compiler_lit_expr,        NULL,                          _PREC_NONE      },
+    [WI_TOKEN_WHILE]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_FOR]             = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_BREAK]           = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_CONTINUE]        = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_SWITCH]          = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_CASE]            = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_DEFAULT]         = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_RETURN]          = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_EXPORT]          = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_IMPORT]          = {_compiler_import_expr,     NULL,                          _PREC_NONE      },
+    [WI_TOKEN_EOF]             = {NULL,                      NULL,                          _PREC_NONE      },
+    [WI_TOKEN_ERROR]           = {NULL,                      NULL,                          _PREC_NONE      },
 };
 
 static struct _parse_rule*
