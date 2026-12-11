@@ -775,7 +775,7 @@ enum _prec {
     _PREC_FACTOR,     /* % * / // */
     _PREC_POWER,      /* ** */
     _PREC_UNARY,      /* # - ~ ! */
-    _PREC_CALL,       /* () [] . -> */
+    _PREC_CALL,       /* () [] . -> :: */
 };
 
 typedef void (*_parse_fn)(struct wi_compiler* compiler, bool can_assign);
