@@ -24,7 +24,7 @@ _string_bytes(struct wi_state* state, uint8_t arg_count) {
 }
 
 static void
-_string_sub(struct wi_state* state, uint8_t arg_count) {
+_string_slice(struct wi_state* state, uint8_t arg_count) {
     WI_UNUSED(arg_count);
     int     len;
     int     count;
@@ -33,7 +33,7 @@ _string_sub(struct wi_state* state, uint8_t arg_count) {
     int64_t end    = wi_state_real_to_int(state, wi_arg_real(state, 3));
 
     if (start < 0 || start > len || end < 0 || end > len || start > end) {
-        wi_state_error(state, "string sub bounds out of range: %lld to %lld", start, end);
+        wi_state_error(state, "string slice bounds out of range: %lld to %lld", start, end);
     }
 
     int byte_start = wi_utf8_cp_offset(string, count, (int)start);
@@ -446,7 +446,7 @@ void
 wi_state_def_stm_string(struct wi_state* state) {
     wi_foreign_entry functions[] = {
         {"bytes",      _string_bytes,      1, false},
-        {"sub",        _string_sub,        3, false},
+        {"slice",      _string_slice,      3, false},
         {"upper",      _string_upper,      1, false},
         {"lower",      _string_lower,      1, false},
         {"trim",       _string_trim,       1, false},
