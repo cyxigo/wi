@@ -1284,7 +1284,7 @@ static void
 _compiler_field_value(struct wi_compiler* compiler, struct wi_token name) {
     struct wi_token var_name = compiler->var_name;
     compiler->var_name       = name;
-    wi_parser_expect(compiler->parser, WI_TOKEN_EQUAL);
+    wi_parser_expect(compiler->parser, WI_TOKEN_COLON_EQUAL);
     _compiler_expr(compiler);
     wi_parser_expect(compiler->parser, WI_TOKEN_SEMICOLON);
     compiler->var_name = var_name;

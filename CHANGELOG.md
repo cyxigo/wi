@@ -3,8 +3,8 @@
 ### Changed
 
 - Removed the '--' option from the CLI and the "multiple script files specified" error, arguments after the script path are never treated as options or scripts, so everything after the script path is passed as-is to the script arguments (i.e. os::args)
-- Objects are now written @{ field = value; }, '@{}' is the empty object
-- '..(a, b) { .field = value; }' is now '@{ ..a; ..b; field = value; }'
+- Objects are now written @{ field = value; }, '@{ }' is the empty object
+- '..(a, b) { .field = value; }' is now '@{ ..a; ..b; field := value; }'
 - Attributes are now written as plain names after the variable instead of with '@' (x const := 1;)
 
 ### Fixed
