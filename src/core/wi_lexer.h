@@ -176,7 +176,7 @@ struct wi_lexer {
 
     /*
         this array tracks how many } are left to end the { in string interpolation, but why?
-        because interpolation can include something like { "x": 10 } - suddenly, a map!
+        because interpolation can include something like ${ f(|| => { return 1; }) } - suddenly, a block!
         and so we can check "does this } end string interpolation OR something else?"
     */
     int interp_braces[WI_INTERP_MAX];
