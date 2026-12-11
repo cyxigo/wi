@@ -253,13 +253,6 @@ _file_read_bytes(struct wi_state* state, struct _file* file, bool close) {
 }
 
 static void
-_io_exists(struct wi_state* state, uint8_t arg_count) {
-    WI_UNUSED(arg_count);
-    char* path = wi_arg_string(state, 1, NULL, NULL);
-    wi_push_bool(state, wi_file_exists(path));
-}
-
-static void
 _io_open(struct wi_state* state, uint8_t arg_count) {
     WI_UNUSED(arg_count);
 
@@ -404,7 +397,6 @@ wi_state_def_std_io(struct wi_state* state) {
     struct wi_module* module = wi_push_module(state, "io");
     wi_def(state, "io");
     wi_foreign_entry functions[] = {
-        {"exists",         _io_exists,         1, false},
         {"open",           _io_open,           2, false},
         {"close",          _io_close,          1, false},
         {"flush",          _io_flush,          1, false},

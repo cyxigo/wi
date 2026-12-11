@@ -181,6 +181,13 @@ _os_system(struct wi_state* state, uint8_t arg_count) {
 }
 
 static void
+_os_exists(struct wi_state* state, uint8_t arg_count) {
+    WI_UNUSED(arg_count);
+    char* path = wi_arg_string(state, 1, NULL, NULL);
+    wi_push_bool(state, wi_file_exists(path));
+}
+
+static void
 _os_remove(struct wi_state* state, uint8_t arg_count) {
     WI_UNUSED(arg_count);
     char* path = wi_arg_string(state, 1, NULL, NULL);
@@ -337,6 +344,7 @@ wi_state_def_std_os(struct wi_state* state) {
         {"getenv",    _os_getenv,    1, false},
         {"args",      _os_args,      0, false},
         {"system",    _os_system,    1, false},
+        {"exists",    _os_exists,    1, false},
         {"remove",    _os_remove,    1, false},
         {"rename",    _os_rename,    2, false},
         {"isdir",     _os_isdir,     1, false},
