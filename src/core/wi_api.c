@@ -593,8 +593,8 @@ wi_arg_check_function(struct wi_state* state, uint8_t arg, uint8_t arity) {
     }
 
     if (is_variadic ? arity < fn_arity : arity != fn_arity) {
-        wi_state_error(state, "bad argument %hhu - expected a function that takes %hhu arguments but got %hhu",
-                       arg, arity, fn_arity);
+        wi_state_error(state, "bad argument %hhu - expected a function that takes %hhu arguments but got %s%hhu",
+                       arg, arity, is_variadic ? "at least " : "", fn_arity);
     }
 }
 

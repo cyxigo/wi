@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- Callback arity mismatch errors not saying "at least" for variadic callbacks
 - Scripts containing a NUL byte being silently cut off at it (reading them now fails)
 - Stale --help message
 
