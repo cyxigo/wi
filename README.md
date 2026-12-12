@@ -11,21 +11,24 @@
 [![Code size](https://img.shields.io/github/languages/code-size/cyxigo/wi)](https://github.com/cyxigo/wi/tree/main/src)
 
 ```
-obj_hunter := .{
-    .pounce = |self| => std::puts("${self.name} pounces on the yarn!");
+obj_hunter := @{
+    pounce := |self| => std::puts("${self.name} pounces on the yarn!");
 };
 
-obj_sleeper := .{
-    .nap = |self| => std::puts("${self.name} takes a nap in the sun.");
+obj_sleeper := @{
+    nap := |self| => std::puts("${self.name} takes a nap in the sun.");
 };
 
-obj_cat := ..(obj_hunter, obj_sleeper) {
-    .name = "Kitty";
-    .meow = |self| => std::puts("${self.name} says meow! (=^･ω･^=)");
+obj_cat := @{
+    ..obj_hunter;
+    ..obj_sleeper;
+    name := "Kitty";
+    meow := |self| => std::puts("${self.name} says meow! (=^･ω･^=)");
 };
 
-whiskers := ..(obj_cat) {
-    .name = "Whiskers";
+whiskers := @{
+    ..obj_cat;
+    name := "Whiskers";
 };
 
 whiskers->pounce(); %% Whiskers pounces on the yarn!
