@@ -7,7 +7,7 @@
 /**
  * Wi version as a string
  */
-#define WI_VERSION_STRING "9.12.0-beta"
+#define WI_VERSION_STRING "9.13.0-beta"
 
 /**
  * Format that Wi uses to print any real
@@ -19,7 +19,7 @@ enum {
      * Version numbers
      */
     WI_VERSION_MAJOR = 9,
-    WI_VERSION_MINOR = 12,
+    WI_VERSION_MINOR = 13,
     WI_VERSION_PATCH = 0,
 
     /**

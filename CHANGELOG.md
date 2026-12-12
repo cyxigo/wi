@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [9.13.0-beta] - 2026-12-12
+
 ### Changed
 
 - Removed the '--' option from the CLI and the "multiple script files specified" error, arguments after the script path are never treated as options or scripts, so everything after the script path is passed as-is to the script arguments (i.e. os::args)
