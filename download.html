@@ -32,7 +32,7 @@
             <a class="button" href="https://github.com/cyxigo/wi/tree/main">Source code</a>
             <hr />
 
-            <img src="res/wi-9.12.0.png" style="max-width: 300px" />
+            <img src="res/wi-release-banner.png" style="max-width: 300px" />
             <div class="table-scroll">
                 <table>
                     <thead>
@@ -49,7 +49,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-windows-x86_64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.13.0-beta/wi-windows-x86_64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -60,7 +60,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-windows-x86.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.13.0-beta/wi-windows-x86.zip"
                                     >Download</a
                                 >
                             </td>
@@ -71,7 +71,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-linux-x86_64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.13.0-beta/wi-linux-x86_64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -82,7 +82,7 @@
                             <td>
                                 <a
                                     class="link"
-                                    href="https://github.com/cyxigo/wi/releases/download/v9.12.0-beta/wi-linux-arm64.zip"
+                                    href="https://github.com/cyxigo/wi/releases/download/v9.13.0-beta/wi-linux-arm64.zip"
                                     >Download</a
                                 >
                             </td>
@@ -95,13 +95,29 @@
             <h3>Changed</h3>
             <ul>
                 <li>
-                    Assigning to a field an object doesn't have now raises an error, new fields can only be added
-                    with '..'
+                    Removed the '--' option from the CLI and the "multiple script files specified" error, arguments
+                    <br />
+                    after the script path are never treated as options or scripts, so everything after the script
+                    <br />
+                    path is passed as-is to the script arguments (i.e. os::args)
                 </li>
-                <li>string->compare renamed to string->less</li>
-                <li>Objects are now written .{ .field = value; }</li>
-                <li>'new' is now .. and a list of objects must be parenthesized: ..(a, b) { .field = value; }</li>
-                <li>'new' and 'object' are no longer keywords</li>
+                <li>Objects are now written @{ field := value; }, '@{ }' is the empty object</li>
+                <li>'..(a, b) { .field = value; }' is now '@{ ..a; ..b; field := value; }'</li>
+                <li>
+                    Attributes are now written as plain names after the variable instead of with '@' (x const :=
+                    1;)
+                </li>
+                <li>Maps are now written ["key": value], [:] is the empty map</li>
+                <li>string->sub renamed to string->slice</li>
+                <li>io::exists moved to os::exists</li>
+                <li>Duplicate fields in an object literal now raise an "already defined" error</li>
+            </ul>
+
+            <h3>Fixed</h3>
+            <ul>
+                <li>Callback arity mismatch errors not saying "at least" for variadic callbacks</li>
+                <li>Scripts containing a NUL byte being silently cut off at it (reading them now fails)</li>
+                <li>Stale --help message</li>
             </ul>
         </div>
 

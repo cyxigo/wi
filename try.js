@@ -49,13 +49,14 @@ var exampleLoop = () => {
 
 var exampleObject = () => {
     var code = document.getElementById("code");
-    code.value = `obj_person := .{
-    .name  = "";
-    .greet = |self| => std::puts("Hi \${self.name}!");
+    code.value = `obj_person := @{
+    name := "";
+    greet := |self| => std::puts("Hi \${self.name}!");
 };
 
-bob := ..(obj_person) {
-    .name = "Bob";
+bob := @{
+    ..obj_person;
+    name := "Bob";
 };
 
 bob->greet(); %% Hi Bob!`;
@@ -72,27 +73,30 @@ numbers
 
 var exampleMerging = () => {
     var code = document.getElementById("code");
-    code.value = `obj_contact := .{
-    .email = "";
-    .phone = "";
+    code.value = `obj_contact := @{
+    email := "";
+    phone := "";
 };
 
-obj_address := .{
-    .street = "";
-    .city   = "";
+obj_address := @{
+    street := "";
+    city := "";
 };
 
-obj_person := ..(obj_contact, obj_address) {
-    .name      = "";
-    .show_info = |self| => {
+obj_person := @{
+    ..obj_contact;
+    ..obj_address;
+    name := "";
+    show_info := |self| => {
         std::puts("\${self.name} lives in \${self.city}, email: \${self.email}");
     };
 };
 
-alice := ..(obj_person) {
-    .name  = "Alice";
-    .email = "alice@work.com";
-    .city  = "New York";
+alice := @{
+    ..obj_person;
+    name := "Alice";
+    email := "alice@work.com";
+    city := "New York";
 };
 
 alice->show_info(); %% Alice lives in New York, email: alice@work.com`;
