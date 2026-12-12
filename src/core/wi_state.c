@@ -1751,20 +1751,16 @@ wi_state_run(struct wi_state* state, const char* path, const char* src) {
     return result == WI_RUN_OK ? args.result : result;
 }
 
-/*
-    xoshiro256**
-    _wi_ here since _rotl is actually a function in windows libc
-    words cannot describe how much i hate windows
-*/
+/* xoshiro256** */
 static uint64_t
-_wi_rotl(uint64_t x, int k) {
+_state_rotl(uint64_t x, int k) {
     return (x << k) | (x >> (64 - k));
 }
 
 uint64_t
 wi_state_rand_next(struct wi_state* state) {
     uint64_t* s      = state->rand_state;
-    uint64_t  result = _wi_rotl(s[1] * 5, 7) * 9;
+    uint64_t  result = _state_rotl(s[1] * 5, 7) * 9;
     uint64_t  t      = s[1] << 17;
 
     s[2] ^= s[0];
@@ -1772,7 +1768,7 @@ wi_state_rand_next(struct wi_state* state) {
     s[1] ^= s[2];
     s[0] ^= s[3];
     s[2] ^= t;
-    s[3] = _wi_rotl(s[3], 45);
+    s[3] = _state_rotl(s[3], 45);
 
     return result;
 }
