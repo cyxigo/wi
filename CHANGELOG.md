@@ -9,6 +9,7 @@
 - Maps are now written ["key": value], [:] is the empty map
 - string->sub renamed to string->slice
 - io::exists moved to os::exists
+- Duplicate fields in an object literal now raise an "already defined" error
 
 ### Fixed
 

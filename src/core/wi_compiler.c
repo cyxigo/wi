@@ -1291,6 +1291,11 @@ _compiler_object_expr(struct wi_compiler* compiler, bool can_assign) {
     uint16_t count        = 0;
     bool     has_merge    = false;
 
+    /* name constants of the fields to keep track of which are already defined */
+    struct wi_int_buf names;
+    wi_int_buf_init(&names, compiler->gc);
+    wi_state_push_cleanup(compiler->state, &names, wi_int_buf_cleanup);
+
     while (!wi_parser_is_at_block_end(compiler->parser)) {
         if (wi_parser_match(compiler->parser, WI_TOKEN_DOT_DOT)) {
             has_merge = true;
@@ -1308,11 +1313,21 @@ _compiler_object_expr(struct wi_compiler* compiler, bool can_assign) {
 
         count++;
         uint16_t constant = _compiler_name_constant(compiler, name);
+
+        for (int i = 0; i < names.count; i++) {
+            if (names.data[i] == constant) {
+                wi_parser_error_at(compiler->parser, name, "field %.*s is already defined", name.count,
+                                   name.start);
+            }
+        }
+
+        wi_int_buf_add(&names, constant);
         _compiler_field_value(compiler, name);
         _compiler_emit_opcode_short(compiler, WI_OP_INIT_FIELD, constant);
     }
 
     wi_parser_expect(compiler->parser, WI_TOKEN_CLOSE_BRACE);
+    wi_state_pop_cleanup(compiler->state);
     /* a merge replaces the whole table when it comes first, so reserving would be wasted */
     wi_code_set_short(compiler->code, count_offset, has_merge ? 0 : count);
 }

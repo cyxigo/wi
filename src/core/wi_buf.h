@@ -76,8 +76,13 @@ wi_grow_capacity(int capacity) {
     }
 
 WI_DECL_BUF(int, int)
+
+WI_INLINE void
+wi_int_buf_cleanup(void* buf) {
+    wi_int_buf_free((struct wi_int_buf*)buf);
+}
+
 WI_DECL_BUF(char, char)
-WI_DECL_BUF(uint8_t, byte)
 
 WI_INLINE void
 wi_char_buf_append(struct wi_char_buf* buf, const char* chars, int count) {
@@ -101,5 +106,7 @@ WI_INLINE void
 wi_char_buf_cleanup(void* buf) {
     wi_char_buf_free((struct wi_char_buf*)buf);
 }
+
+WI_DECL_BUF(uint8_t, byte)
 
 #endif
