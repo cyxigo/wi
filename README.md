@@ -39,7 +39,7 @@ whiskers->meow();   %% Whiskers says meow! (=^･ω･^=)
 - **Wi is small**. The [entire implementation](https://github.com/cyxigo/wi/tree/main/src) is under 15,000 lines of code.
 - **Wi is fast**. Single-pass compilation to bytecode with compact value representation. You can check out the [benchmarks](https://github.com/cyxigo/wi/tree/main/test/benchmark#readme).
 - **Wi is simple**. You can pick up the syntax and standard library in under a week from the [documentation](https://github.com/cyxigo/wi/wiki).
-- **Wi is prototype-based**. No classes – just [objects](https://github.com/cyxigo/wi/wiki/Objects). You can clone or merge them to build new ones.
+- **Wi is prototype-based**. No classes – just [objects](https://github.com/cyxigo/wi/wiki/Objects). You can merge them to make new ones.
 
 Want to try it? [Try it here!](https://wi-lang.pages.dev/try)
 
