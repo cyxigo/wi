@@ -25,7 +25,7 @@
     #define WI_UNREACHABLE()
 #endif /* __clang__ || (__GNUC__ && __GNUC__ > 4) || _MSC_VER || else */
 
-#define WI_UNUSED(x) (void)x
+#define WI_UNUSED(x) ((void)x)
 #define WI_PATH_MAX 4096
 
 /*
