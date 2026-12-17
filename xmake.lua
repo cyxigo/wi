@@ -136,6 +136,11 @@ target("wi")
     end
 
     if is_plat("windows") then
+        -- on windows, xmake falls back to rc.exe for gnu toolchains for some reason
+        if is_gnu() then
+            set_toolset("mrc", "windres")
+        end
+
         add_files("windows/wi.rc")
         add_syslinks("shell32")
     end
