@@ -1,0 +1,60 @@
+name: "Release"
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build:
+    name: Build release (windows + linux)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install cross toolchains
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64 gcc-aarch64-linux-gnu
+
+      - name: Install Xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Build
+        run: ./util/release.sh
+
+      - name: Upload zips
+        uses: actions/upload-artifact@v7
+        with:
+          name: wi-release
+          path: dist/*.zip
+          if-no-files-found: error
+
+  wasm:
+    name: Build release (wasm)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v16
+
+      - name: Build
+        run: ./util/release.sh --wasm
+
+      - name: Upload wasm
+        uses: actions/upload-artifact@v7
+        with:
+          name: wi-wasm
+          path: |
+            bin/wi.js
+            bin/wi.wasm
+          if-no-files-found: error
