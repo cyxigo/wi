@@ -81,6 +81,11 @@ _parser_print_token_line(struct wi_parser* parser, wi_print_fn fn, struct wi_tok
         line_end++;
     }
 
+    /* with CRLF line endings the \r belongs to the line ending, not to the line */
+    if (line_end > line_start && line_end[-1] == '\r') {
+        line_end--;
+    }
+
     int line_width = _digit_count(token.line);
 
     wi_printf(state, fn, " %*s | \n", line_width, "");
@@ -106,6 +111,11 @@ _parser_print_token_line(struct wi_parser* parser, wi_print_fn fn, struct wi_tok
 
     while (count < token.count && token.start[count] != '\n') {
         count++;
+    }
+
+    /* don't count the \r before the \n as a caret */
+    if (count > 0 && count < token.count && token.start[count - 1] == '\r') {
+        count--;
     }
 
     int caret_count = wi_utf8_len(token.start, count);

@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- Compile errors and warnings printing an extra blank line after the source line for scripts with CRLF line endings
+
 ## [9.13.0-beta] - 2026-12-12
 
 ### Changed
