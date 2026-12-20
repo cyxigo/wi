@@ -85,6 +85,7 @@ function set_flags()
 
     if not is_plat("windows") then
         add_defines("_FILE_OFFSET_BITS=64")
+        add_syslinks("m")
     end
 
     if is_plat("windows") and is_gnu() then
