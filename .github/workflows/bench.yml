@@ -1,0 +1,30 @@
+name: "Benchmark"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install interpreters
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 ruby
+
+      - name: Install Xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Build
+        run: |
+          xmake f -m release --toolchain=gcc
+          xmake build wi
+
+      - name: Run benchmarks
+        run: |
+          export PATH="$PWD/bin:$PATH"
+          python3 util/bench.py
+          cat bench.md >> "$GITHUB_STEP_SUMMARY"
