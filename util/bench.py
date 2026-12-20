@@ -9,12 +9,7 @@ from collections import defaultdict
 # uh um i don't know much python so this script may be a bit clunky
 
 N = 15
-LANGS = {
-    ".wi": "wi",
-    ".lua": "lua",
-    ".rb": "ruby",
-    ".py": "python3"
-}
+LANGS = {".wi": "wi", ".lua": "lua", ".rb": "ruby", ".py": "python3"}
 
 dir = Path("./test/benchmark")
 scripts = [f for f in dir.iterdir() if f.is_file()]
@@ -29,6 +24,12 @@ for script in scripts:
 
     for _ in range(N):
         run_res = run([lang, script], capture_output=True, text=True)
+
+        if run_res.returncode != 0 or not run_res.stdout.strip():
+            print(f"[FAIL] {lang} {script} (exit {run_res.returncode})")
+            print(run_res.stderr)
+            exit(1)
+
         times.append(float(run_res.stdout.splitlines()[-1].removeprefix("elapsed: ")))
 
     time = min(times)
