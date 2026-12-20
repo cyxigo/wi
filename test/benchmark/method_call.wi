@@ -3,11 +3,11 @@ main := || => {
     n := 100000;
     val := true;
     t := @{
-        state = val;
-        value  = |self| => {
+        state := val;
+        value := |self| => {
             return self.state;
         };
-        activate = |self| => {
+        activate := |self| => {
             self.state = !self.state;
             return self;
         };
@@ -29,10 +29,10 @@ main := || => {
     std::puts(t->value());
     nt := @{
         ..t;
-        state     = val;
-        count_max = 3;
-        count     = 0;
-        activate  = |self| => {
+        state     := val;
+        count_max := 3;
+        count     := 0;
+        activate  := |self| => {
             self.count = self.count + 1;
 
             if (self.count >= self.count_max) {
