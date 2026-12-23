@@ -881,12 +881,43 @@ _state_tail_call(struct wi_state* state, struct wi_call_frame* frame, struct wi_
     frame->ip      = prototype->code.bytes.data;
 }
 
+/*
+    basically _find_entry but we assume every key *is* a string box
+    which it is, and we can just compare the pointers!
+    this trims a bit of overhead
+*/
+WI_INLINE struct wi_entry*
+_state_find_name(struct wi_table* table, wi_value name) {
+    if (WI_UNLIKELY(table->capacity == 0)) {
+        return NULL;
+    }
+
+    struct wi_box* key   = wi_value_as_box(name);
+    uint32_t       mask  = (uint32_t)(table->capacity - 1);
+    uint32_t       index = wi_value_as_string(name)->hash & mask;
+
+    for (;;) {
+        struct wi_entry* entry = &table->entries[index];
+
+        if (WI_LIKELY(wi_value_is_box(entry->key) && wi_value_as_box(entry->key) == key)) {
+            return entry;
+        }
+
+        /* empty (not a tombstone) slot? */
+        if (wi_value_is_empty(entry->key) && wi_value_is_null(entry->value)) {
+            return NULL;
+        }
+
+        index = (index + 1) & mask;
+    }
+}
+
 WI_INLINE wi_value
 _state_resolve_field(struct wi_state* state, struct wi_object* object, wi_value name) {
-    wi_value value;
+    struct wi_entry* entry = _state_find_name(&object->fields, name);
 
-    if (WI_LIKELY(wi_table_get(&object->fields, name, &value))) {
-        return value;
+    if (WI_LIKELY(entry)) {
+        return entry->value;
     }
 
     wi_state_error(state, "object has no field %s", wi_value_as_cstring(name));
@@ -900,7 +931,6 @@ _state_has_methods(wi_value value) {
 WI_INLINE wi_value
 _state_resolve_method(struct wi_state* state, wi_value receiver, wi_value name) {
     struct wi_table* methods = NULL;
-    wi_value         function;
 
     if (WI_LIKELY(wi_value_is_box(receiver))) {
         struct wi_box* box = wi_value_as_box(receiver);
@@ -926,11 +956,13 @@ _state_resolve_method(struct wi_state* state, wi_value receiver, wi_value name) 
         wi_state_error(state, "cannot use operator '->' on a value of type %s", wi_value_type(receiver));
     }
 
-    if (WI_UNLIKELY(!wi_table_get(methods, name, &function))) {
+    struct wi_entry* entry = _state_find_name(methods, name);
+
+    if (WI_UNLIKELY(!entry)) {
         wi_state_error(state, "%s has no method %s", wi_value_type(receiver), wi_value_as_cstring(name));
     }
 
-    return function;
+    return entry->value;
 }
 
 WI_INLINE void
@@ -945,8 +977,14 @@ _state_set_field(struct wi_state* state, wi_value name, wi_value target, bool in
 
     if (init) {
         is_new_key = wi_table_set(&object->fields, name, value);
-    } else if (WI_UNLIKELY(!wi_table_replace(&object->fields, name, value))) {
-        wi_state_error(state, "object has no field %s", wi_value_as_cstring(name));
+    } else {
+        struct wi_entry* entry = _state_find_name(&object->fields, name);
+
+        if (WI_UNLIKELY(!entry)) {
+            wi_state_error(state, "object has no field %s", wi_value_as_cstring(name));
+        }
+
+        entry->value = value;
     }
 
     if (WI_LIKELY(!object->box.is_old)) {
