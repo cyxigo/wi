@@ -99,14 +99,16 @@ wi_make_malloc_string(struct wi_gc* gc, char* string) {
     return wi_take_malloc_string(gc, string, (int)strlen(string));
 }
 
+enum {
+    WI_ARRAY_INLINE_MAX = 8,
+};
+
 struct wi_array {
     struct wi_box       box;
     struct wi_value_buf items;
     int                 inline_capacity; /* inline - items allocated with the box */
     wi_value            inline_items[];  /* flexible array member!1!!! */
 };
-
-#define WI_ARRAY_INLINE_MAX 8
 
 WI_INLINE bool
 wi_array_is_inline(const struct wi_array* array) {
