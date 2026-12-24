@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Faster field access and method calls
+
 ### Fixed
 
 - Compile errors and warnings printing an extra blank line after the source line for scripts with CRLF line endings
