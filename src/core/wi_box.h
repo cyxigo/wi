@@ -102,7 +102,16 @@ wi_make_malloc_string(struct wi_gc* gc, char* string) {
 struct wi_array {
     struct wi_box       box;
     struct wi_value_buf items;
+    int                 inline_capacity; /* inline - items allocated with the box */
+    wi_value            inline_items[];  /* flexible array member!1!!! */
 };
+
+#define WI_ARRAY_INLINE_MAX 8
+
+WI_INLINE bool
+wi_array_is_inline(const struct wi_array* array) {
+    return array->inline_capacity > 0 && array->items.data == array->inline_items;
+}
 
 WI_INLINE bool
 wi_value_is_array(wi_value value) {
@@ -116,6 +125,8 @@ wi_value_as_array(wi_value value) {
 
 struct wi_array*
 wi_new_array(struct wi_gc* gc);
+struct wi_array*
+wi_new_inline_array(struct wi_gc* gc, int count);
 
 struct wi_map {
     struct wi_box   box;

@@ -113,6 +113,16 @@ wi_gc_write_barrier(struct wi_gc* gc, struct wi_box* parent, wi_value value) {
 
 #define WI_GC_WRITE_BARRIER(gc, parent, value) wi_gc_write_barrier(gc, (struct wi_box*)(parent), value)
 
+/* move inline items to their own buffer so they can grow, [array] *must* be rooted */
+WI_INLINE void
+wi_gc_array_detach(struct wi_gc* gc, struct wi_array* array) {
+    int       capacity = wi_grow_capacity(array->items.capacity);
+    wi_value* data     = (wi_value*)wi_gc_realloc(gc, NULL, 0, sizeof(wi_value) * (size_t)capacity);
+    memcpy(data, array->items.data, sizeof(wi_value) * (size_t)array->items.count);
+    array->items.data     = data;
+    array->items.capacity = capacity;
+}
+
 WI_INLINE void
 wi_gc_array_set(struct wi_gc* gc, struct wi_array* array, int index, wi_value value) {
     array->items.data[index] = value;
@@ -121,6 +131,10 @@ wi_gc_array_set(struct wi_gc* gc, struct wi_array* array, int index, wi_value va
 
 WI_INLINE void
 wi_gc_array_add(struct wi_gc* gc, struct wi_array* array, wi_value value) {
+    if (WI_UNLIKELY(array->items.count == array->items.capacity && wi_array_is_inline(array))) {
+        wi_gc_array_detach(gc, array);
+    }
+
     wi_value_buf_add(&array->items, value);
     wi_gc_write_barrier(gc, (struct wi_box*)array, value);
 }

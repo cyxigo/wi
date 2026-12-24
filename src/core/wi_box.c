@@ -97,6 +97,21 @@ struct wi_array*
 wi_new_array(struct wi_gc* gc) {
     struct wi_array* array = WI_NEW_BOX(gc, struct wi_array, WI_BOX_ARRAY);
     wi_value_buf_init(&array->items, gc);
+    array->inline_capacity = 0;
+    return array;
+}
+
+struct wi_array*
+wi_new_inline_array(struct wi_gc* gc, int count) {
+    size_t           size  = sizeof(struct wi_array) + sizeof(wi_value) * (size_t)count;
+    struct wi_array* array = (struct wi_array*)wi_new_box(gc, size, WI_BOX_ARRAY);
+
+    wi_value_buf_init(&array->items, gc);
+    array->inline_capacity = count;
+    array->items.data      = array->inline_items;
+    array->items.capacity  = count;
+    array->items.count     = count;
+
     return array;
 }
 

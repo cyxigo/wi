@@ -577,9 +577,18 @@ _state_concat(struct wi_state* state) {
 
 static void
 _state_push_array(struct wi_state* state, int item_count) {
-    struct wi_array* array = wi_new_array(state->gc);
-    WI_GC_PUSH_ROOT(state->gc, array);
-    wi_value_buf_reserve(&array->items, item_count);
+    bool             is_inline = item_count > 0 && item_count <= WI_ARRAY_INLINE_MAX;
+    struct wi_array* array;
+
+    if (is_inline) {
+        array = wi_new_inline_array(state->gc, item_count);
+    } else {
+        array = wi_new_array(state->gc);
+        WI_GC_PUSH_ROOT(state->gc, array);
+        wi_value_buf_reserve(&array->items, item_count);
+        wi_gc_pop_root(state->gc);
+        array->items.count = item_count;
+    }
 
     wi_value* item_start = state->stack_top - item_count;
 
@@ -587,10 +596,8 @@ _state_push_array(struct wi_state* state, int item_count) {
         memcpy(array->items.data, item_start, sizeof(wi_value) * (size_t)item_count);
     }
 
-    array->items.count = item_count;
-    state->stack_top   = item_start;
+    state->stack_top = item_start;
     wi_state_push(state, WI_MAKE_BOX_VALUE(array));
-    wi_gc_pop_root(state->gc);
 }
 
 WI_INLINE int

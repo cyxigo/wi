@@ -32,7 +32,13 @@ _array_clear(struct wi_state* state, uint8_t arg_count) {
     WI_UNUSED(arg_count);
     struct wi_array* array     = wi_arg_array(state, 1);
     int              mod_count = array->items.mod_count;
-    wi_value_buf_free(&array->items);
+
+    if (wi_array_is_inline(array)) {
+        wi_value_buf_init(&array->items, state->gc);
+    } else {
+        wi_value_buf_free(&array->items);
+    }
+
     array->items.mod_count = mod_count + 1;
     wi_push_arg(state, 1);
 }

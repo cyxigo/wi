@@ -68,8 +68,13 @@ _gc_free_box(struct wi_gc* gc, struct wi_box* box) {
         }
         case WI_BOX_ARRAY: {
             struct wi_array* array = (struct wi_array*)box;
-            wi_value_buf_free(&array->items);
-            WI_GC_FREE(gc, struct wi_array, box);
+
+            if (!wi_array_is_inline(array)) {
+                wi_value_buf_free(&array->items);
+            }
+
+            size_t size = sizeof(struct wi_array) + sizeof(wi_value) * (size_t)array->inline_capacity;
+            wi_gc_realloc(gc, box, size, 0);
             break;
         }
         case WI_BOX_MAP: {
