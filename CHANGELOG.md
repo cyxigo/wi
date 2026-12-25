@@ -3,7 +3,7 @@
 ### Changed
 
 - Faster field access and method calls
-- Faster arrays
+- Faster creation of small array literals
 
 ### Fixed
 
