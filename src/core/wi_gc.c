@@ -56,7 +56,8 @@ wi_new_gc(wi_conf* conf) {
 static void
 _gc_free_box(struct wi_gc* gc, struct wi_box* box) {
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "free box at %p of kind %d\n", (void*)box, box->kind);
+        wi_printf(gc->state, gc->state->out, "free %s box at %p\n", wi_box_kind_to_string(box->kind), (void*)box,
+                  box->kind);
     }
 
     switch (box->kind) {
@@ -208,7 +209,7 @@ _gc_mark_box(struct wi_gc* gc, struct wi_box* box) {
     }
 
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "marked box at %p ", (void*)box);
+        wi_printf(gc->state, gc->state->out, "marked %s box at %p ", wi_box_kind_to_string(box->kind), (void*)box);
         wi_value_print(gc->state, WI_MAKE_BOX_VALUE(box));
         gc->state->out(gc->state, "\n");
     }
@@ -312,7 +313,8 @@ _gc_mark_roots(struct wi_gc* gc) {
 static void
 _gc_blacken_box(struct wi_gc* gc, struct wi_box* box) {
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "blacken box at %p ", (void*)box);
+        wi_printf(gc->state, gc->state->out, "blacken %s box at %p ", wi_box_kind_to_string(box->kind),
+                  (void*)box);
         wi_value_print(gc->state, WI_MAKE_BOX_VALUE(box));
         gc->state->out(gc->state, "\n");
     }

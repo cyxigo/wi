@@ -23,6 +23,9 @@ enum wi_box_kind {
     WI_BOX_MODULE,
 };
 
+const char*
+wi_box_kind_to_string(enum wi_box_kind kind);
+
 struct wi_box {
     enum wi_box_kind kind;
     struct wi_box*   next;

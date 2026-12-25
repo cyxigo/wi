@@ -14,6 +14,34 @@
 #include "wi_util.h"
 #include "wi_value.h"
 
+const char*
+wi_box_kind_to_string(enum wi_box_kind kind) {
+    switch (kind) {
+        case WI_BOX_STRING:
+            return "string";
+        case WI_BOX_ARRAY:
+            return "array";
+        case WI_BOX_MAP:
+            return "map";
+        case WI_BOX_PROTOTYPE:
+            return "prototype";
+        case WI_BOX_FOREIGN:
+            return "foreign";
+        case WI_BOX_CLOSURE:
+            return "closure";
+        case WI_BOX_UPVALUE:
+            return "upvalue";
+        case WI_BOX_OBJECT:
+            return "object";
+        case WI_BOX_USERDATA:
+            return "userdata";
+        case WI_BOX_MODULE:
+            return "module";
+    }
+
+    return "unknown";
+}
+
 struct wi_box*
 wi_new_box(struct wi_gc* gc, size_t size, enum wi_box_kind kind) {
     struct wi_box* box = (struct wi_box*)wi_gc_realloc(gc, NULL, 0, size);
@@ -26,8 +54,8 @@ wi_new_box(struct wi_gc* gc, size_t size, enum wi_box_kind kind) {
     gc->young          = box;
 
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "allocate box at %p (%zu bytes) of kind %d\n", (void*)box, size,
-                  kind);
+        wi_printf(gc->state, gc->state->out, "allocate %s box at %p (%zu bytes)\n", wi_box_kind_to_string(kind),
+                  (void*)box, size, kind);
     }
 
     return box;
