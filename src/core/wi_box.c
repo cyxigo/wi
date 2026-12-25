@@ -55,7 +55,7 @@ wi_new_box(struct wi_gc* gc, size_t size, enum wi_box_kind kind) {
 
     if (WI_UNLIKELY(wi_log_gc(gc))) {
         wi_printf(gc->state, gc->state->out, "allocate %s box at %p (%zu bytes)\n", wi_box_kind_to_string(kind),
-                  (void*)box, size, kind);
+                  (void*)box, size);
     }
 
     return box;

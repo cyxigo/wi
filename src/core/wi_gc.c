@@ -56,8 +56,7 @@ wi_new_gc(wi_conf* conf) {
 static void
 _gc_free_box(struct wi_gc* gc, struct wi_box* box) {
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "free %s box at %p\n", wi_box_kind_to_string(box->kind), (void*)box,
-                  box->kind);
+        wi_printf(gc->state, gc->state->out, "free %s box at %p\n", wi_box_kind_to_string(box->kind), (void*)box);
     }
 
     switch (box->kind) {
