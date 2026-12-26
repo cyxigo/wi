@@ -208,7 +208,7 @@ _gc_mark_box(struct wi_gc* gc, struct wi_box* box) {
     }
 
     if (WI_UNLIKELY(wi_log_gc(gc))) {
-        wi_printf(gc->state, gc->state->out, "marked %s box at %p ", wi_box_kind_to_string(box->kind), (void*)box);
+        wi_printf(gc->state, gc->state->out, "mark %s box at %p ", wi_box_kind_to_string(box->kind), (void*)box);
         wi_value_print(gc->state, WI_MAKE_BOX_VALUE(box));
         gc->state->out(gc->state, "\n");
     }
