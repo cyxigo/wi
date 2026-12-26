@@ -213,7 +213,7 @@ void*
 wi_state_extra(struct wi_state* state);
 
 struct wi_lib_node*
-wi_state_add_lib(struct wi_state* state, wi_lib_handle lib);
+wi_state_add_lib(struct wi_state* state, wi_lib_handle handle);
 void
 wi_state_close_libs(struct wi_state* state);
 

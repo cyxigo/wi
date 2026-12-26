@@ -44,7 +44,7 @@ wi_vasprintf(const char* format, va_list args);
 char*
 wi_sprintf(const char* format, ...);
 void
-wi_vprintf(struct wi_state* state, wi_print_fn print, const char* format, va_list args);
+wi_vprintf(struct wi_state* state, wi_print_fn fn, const char* format, va_list args);
 void
 wi_printf(struct wi_state* state, wi_print_fn fn, const char* format, ...);
 
