@@ -334,15 +334,15 @@ _string_repeat(struct wi_state* state, uint8_t arg_count) {
         wi_state_error(state, "string repeat result too large: %i bytes times %lld", count, times);
     }
 
-    int   len = count * (int)times;
-    char* buf = WI_GC_ALLOC(state->gc, char, len + 1);
+    int   total_count = count * (int)times;
+    char* buf         = WI_GC_ALLOC(state->gc, char, total_count + 1);
 
     for (int64_t i = 0; i < times; i++) {
         memcpy(buf + i * count, string, (size_t)count);
     }
 
-    buf[len]              = '\0';
-    struct wi_string* box = wi_take_cstring(state->gc, buf, len);
+    buf[total_count]      = '\0';
+    struct wi_string* box = wi_take_cstring(state->gc, buf, total_count);
     wi_state_ppush(state, WI_MAKE_BOX_VALUE(box));
 }
 

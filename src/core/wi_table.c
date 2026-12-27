@@ -202,7 +202,7 @@ wi_table_delete(struct wi_table* table, wi_value key) {
 }
 
 struct wi_string*
-wi_table_find_string(struct wi_table* table, const char* buf, int len, uint32_t hash) {
+wi_table_find_string(struct wi_table* table, const char* buf, int count, uint32_t hash) {
     if (table->count == 0) {
         return NULL;
     }
@@ -219,7 +219,7 @@ wi_table_find_string(struct wi_table* table, const char* buf, int len, uint32_t 
         if (wi_value_is_string(entry->key)) {
             struct wi_string* key = wi_value_as_string(entry->key);
 
-            if (key->count == len && key->hash == hash && memcmp(key->buf, buf, (size_t)len) == 0) {
+            if (key->count == count && key->hash == hash && memcmp(key->buf, buf, (size_t)count) == 0) {
                 return key;
             }
         }

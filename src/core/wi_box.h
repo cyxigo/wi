@@ -68,10 +68,10 @@ wi_value_as_cstring(wi_value value) {
 }
 
 WI_INLINE uint32_t
-wi_string_hash(const char* buf, int len) {
+wi_string_hash(const char* buf, int count) {
     uint32_t hash = 2166136261u;
 
-    for (int i = 0; i < len; i++) {
+    for (int i = 0; i < count; i++) {
         hash ^= (uint8_t)buf[i];
         hash *= 16777619u;
     }

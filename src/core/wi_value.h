@@ -273,6 +273,6 @@ wi_value_to_buf(wi_value value, int* count, bool* owned);
 WI_DECL_BUF(wi_value, value)
 
 wi_real
-wi_string_to_real(const char* string, int len, char** end_ptr, bool* overflow);
+wi_string_to_real(const char* string, int count, char** end_ptr, bool* overflow);
 
 #endif

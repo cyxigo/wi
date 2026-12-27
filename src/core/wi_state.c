@@ -547,13 +547,13 @@ _state_concat(struct wi_state* state) {
     bool  b_owned = false;
     char* a_buf   = wi_value_to_buf(wi_state_peek(state, 1), &a_count, &a_owned);
     char* b_buf   = a_buf ? wi_value_to_buf(wi_state_top(state), &b_count, &b_owned) : NULL;
-    int   len     = a_count + b_count;
-    char* buf     = b_buf ? (char*)malloc((size_t)len + 1) : NULL;
+    int   count   = a_count + b_count;
+    char* buf     = b_buf ? (char*)malloc((size_t)count + 1) : NULL;
 
     if (buf) {
         memcpy(buf, a_buf, (size_t)a_count);
         memcpy(buf + a_count, b_buf, (size_t)b_count);
-        buf[len] = '\0';
+        buf[count] = '\0';
     }
 
     if (a_owned) {
@@ -568,7 +568,7 @@ _state_concat(struct wi_state* state) {
         wi_state_oom(state, "failed to allocate a string for concatenation (_state_concat)");
     }
 
-    struct wi_string* result = wi_take_malloc_string(state->gc, buf, len);
+    struct wi_string* result = wi_take_malloc_string(state->gc, buf, count);
 
     wi_state_drop(state);
     wi_state_drop(state);
