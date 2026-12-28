@@ -47,6 +47,8 @@ void
 wi_vprintf(struct wi_state* state, wi_print_fn fn, const char* format, va_list args);
 void
 wi_printf(struct wi_state* state, wi_print_fn fn, const char* format, ...);
+void
+wi_print_bytes(struct wi_state* state, wi_print_fn fn, const char* buf, int count);
 
 char*
 wi_strdup(const char* src);

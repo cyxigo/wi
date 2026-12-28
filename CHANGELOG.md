@@ -4,6 +4,7 @@
 
 - Faster field access and method calls
 - Faster creation of small array literals
+- Writing to io::stdout or io::stderr no longer stops at the first NUL byte, NUL bytes are printed as spaces
 
 ### Fixed
 

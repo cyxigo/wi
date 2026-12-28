@@ -104,6 +104,29 @@ wi_printf(struct wi_state* state, wi_print_fn fn, const char* format, ...) {
     va_end(args);
 }
 
+void
+wi_print_bytes(struct wi_state* state, wi_print_fn fn, const char* buf, int count) {
+    const char* ptr = buf;
+    const char* end = buf + count;
+
+    while (ptr < end) {
+        const char* nul = memchr(ptr, '\0', (size_t)(end - ptr));
+
+        if (!nul) {
+            /* if we don't have a random NUL byte we can just pass the buffer directly */
+            fn(state, ptr);
+            return;
+        }
+
+        if (nul > ptr) {
+            wi_printf(state, fn, "%.*s", (int)(nul - ptr), ptr);
+        }
+
+        fn(state, " ");
+        ptr = nul + 1;
+    }
+}
+
 /*
     got tired from using tons of macros to provide strdup...
     so here's this little function thingy! plain as day, simple as it gets!

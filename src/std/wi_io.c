@@ -139,7 +139,7 @@ _file_write(struct wi_state* state, struct _file* file, const char* buf, size_t 
         return fwrite(buf, sizeof(char), count, file->ptr) == count;
     }
 
-    (file->ptr == stderr ? state->error : state->out)(state, buf);
+    wi_print_bytes(state, file->ptr == stderr ? state->error : state->out, buf, (int)count);
     return true;
 }
 

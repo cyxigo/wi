@@ -2,7 +2,6 @@
 
 #include <errno.h>
 #include <stdarg.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "wi_box.h"
@@ -11,34 +10,11 @@
 #include "wi_table.h"
 #include "wi_util.h"
 
-static void
-_print_bytes(struct wi_state* state, char* buf, int count) {
-    char* ptr = buf;
-    char* end = buf + count;
-
-    while (ptr < end) {
-        char* nul = memchr(ptr, '\0', (size_t)(end - ptr));
-
-        if (!nul) {
-            /* if we don't have a random NUL byte we can just pass the buffer directly */
-            state->out(state, ptr);
-            return;
-        }
-
-        if (nul > ptr) {
-            wi_printf(state, state->out, "%.*s", (int)(nul - ptr), ptr);
-        }
-
-        state->out(state, " ");
-        ptr = nul + 1;
-    }
-}
-
 void
 wi_value_print(struct wi_state* state, wi_value value) {
     if (wi_value_is_string(value)) {
         struct wi_string* string = wi_value_as_string(value);
-        _print_bytes(state, string->buf, string->count);
+        wi_print_bytes(state, state->out, string->buf, string->count);
         return;
     }
 
