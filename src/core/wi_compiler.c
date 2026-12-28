@@ -565,7 +565,7 @@ _compiler_add_upvalue(struct wi_compiler* compiler, uint8_t index, bool is_local
     }
 
     if (upvalue_count >= WI_UPVALUE_MAX) {
-        wi_parser_error_limit(compiler->parser, "upvalues in a closure", WI_UPVALUE_MAX);
+        wi_parser_error_limit(compiler->parser, "upvalues in a function", WI_UPVALUE_MAX);
     }
 
     if (WI_UNLIKELY(compiler->prototype->upvalue_count + 1 > compiler->upvalue_capacity)) {

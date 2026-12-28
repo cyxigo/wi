@@ -79,7 +79,7 @@ _repl_append_line(char* buf, size_t* buf_len, char* line) {
     char*  new_buf        = (char*)realloc(buf, new_buf_offset + line_len + 1);
 
     if (!new_buf) {
-        fprintf(stderr, "%s: out of memory: failed to allocate the repl input buffer (_repl_append_line)\n",
+        fprintf(stderr, "%s: out of memory: failed to allocate the REPL input buffer (_repl_append_line)\n",
                 _g_exec);
         free(buf);
         free(line);

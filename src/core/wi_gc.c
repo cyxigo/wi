@@ -384,7 +384,7 @@ wi_gc_remember(struct wi_gc* gc, struct wi_box* parent) {
 
     if (WI_UNLIKELY(gc->remembered_count + 1 > gc->remembered_capacity)) {
         gc->remembered = wi_gc_grow_boxes(gc, gc->remembered, &gc->remembered_capacity,
-                                          "failed to allocate the remembered stack (wi_gc_remember)");
+                                          "failed to allocate the remembered list (wi_gc_remember)");
     }
 
     gc->remembered[gc->remembered_count++] = parent;
