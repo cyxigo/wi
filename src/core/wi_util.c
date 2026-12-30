@@ -486,6 +486,28 @@ wi_utf8_validate(const char* buf, int count) {
     return true;
 }
 
+/* double [capacity] of [buf], NULL (and [buf] is freed) if we can't */
+static void*
+_grow_buf(void* buf, int* capacity, size_t char_size) {
+    /* we double the capacity, so we need to check half of INT_MAX here */
+    if (*capacity > INT_MAX / 2) {
+        free(buf);
+        errno = EFBIG;
+        return NULL;
+    }
+
+    *capacity *= 2;
+    void* new_buf = realloc(buf, char_size * (size_t)*capacity);
+
+    if (!new_buf) {
+        int err = errno;
+        free(buf);
+        errno = err;
+    }
+
+    return new_buf;
+}
+
 /* read a FILE* stream in chunks, supports pipes too! */
 char*
 wi_read_stream(FILE* stream, int* count) {
@@ -506,24 +528,11 @@ wi_read_stream(FILE* stream, int* count) {
             break;
         }
 
-        /* we double the capacity later, so we need to check half of INT_MAX here */
-        if (capacity > INT_MAX / 2) {
-            free(buf);
-            errno = EFBIG;
+        buf = (char*)_grow_buf(buf, &capacity, sizeof(char));
+
+        if (!buf) {
             return NULL;
         }
-
-        capacity *= 2;
-        char* new_buf = (char*)realloc(buf, (size_t)capacity);
-
-        if (!new_buf) {
-            int err = errno;
-            free(buf);
-            errno = err;
-            return NULL;
-        }
-
-        buf = new_buf;
     }
 
     if (ferror(stream)) {
@@ -576,27 +585,80 @@ wi_read_file(const char* path) {
 #if defined(_WIN32) || !defined(WI_USE_READLINE)
 static bool
 _read_line_fgets(char** line) {
-    char buf[2048];
+    int   capacity = 1024;
+    int   size     = 0;
+    char* buf      = (char*)malloc((size_t)capacity);
+    *line          = NULL;
 
-    if (!fgets(buf, sizeof(buf), stdin)) {
-        *line = NULL;
+    while (buf && fgets(buf + size, capacity - size, stdin)) {
+        size += (int)strlen(buf + size);
+
+        /* did we read short *or* hit the newline? then that's the whole line */
+        if (size < capacity - 1 || buf[size - 1] == '\n') {
+            break;
+        }
+
+        buf = (char*)_grow_buf(buf, &capacity, sizeof(char));
+    }
+
+    /* out of memory, or EOF before we got anything */
+    if (!buf || (size == 0 && (feof(stdin) || ferror(stdin)))) {
+        free(buf);
         return false;
     }
 
-    *line = wi_strdup(buf);
-
-    if (!*line) {
-        return false;
-    }
-
-    (*line)[strcspn(*line, "\r\n")] = '\0';
+    buf[strcspn(buf, "\r\n")] = '\0';
+    /* try to reallocate to the exact size so we don't waste memory */
+    char* actual_buf = (char*)realloc(buf, strlen(buf) + 1);
+    *line            = actual_buf ? actual_buf : buf;
     return true;
 }
 #endif /* _WIN32 || !WI_USE_READLINE */
 
+#ifdef _WIN32
+static bool
+_read_line_readconsolew(HANDLE hstdin, char** line) {
+    int      capacity = 1024;
+    int      size     = 0;
+    wchar_t* buf      = (wchar_t*)malloc(sizeof(wchar_t) * (size_t)capacity);
+    *line             = NULL;
+
+    while (buf) {
+        DWORD read = 0;
+
+        /* -1 = NUL byte */
+        if (!ReadConsoleW(hstdin, buf + size, (DWORD)(capacity - size - 1), &read, NULL)) {
+            free(buf);
+            return false;
+        }
+
+        size += (int)read;
+
+        if (size < capacity - 1 || buf[size - 1] == L'\n') {
+            break;
+        }
+
+        buf = (wchar_t*)_grow_buf(buf, &capacity, sizeof(wchar_t));
+    }
+
+    if (!buf) {
+        return false;
+    }
+
+    while (size > 0 && (buf[size - 1] == L'\n' || buf[size - 1] == L'\r')) {
+        size--;
+    }
+
+    buf[size] = L'\0';
+    *line     = wi_wide_to_utf8(buf);
+    free(buf);
+    return *line != NULL;
+}
+#endif /* _WIN32 */
+
 /*
     this function is split into three versions depending on the platform and definitions:
-    on windows: use ReadConsoleW and convert input in utf-16 to utf-8
+    on windows: use ReadConsoleW and convert input in utf-16 to utf-8 (_read_line_readconsolew)
     elsewhere:  if WI_USE_READLINE is defined, we use the readline library and its features
                 else - fallback to fgets (_read_line_fgets)
 */
@@ -616,22 +678,7 @@ wi_read_line(char** line, const char* prompt) {
         return _read_line_fgets(line);
     }
 
-    wchar_t wbuf[2048];
-    DWORD   wbuf_len = sizeof(wbuf) / sizeof(wbuf[0]) - 1;
-    DWORD   read     = 0;
-
-    if (!ReadConsoleW(hstdin, wbuf, wbuf_len, &read, NULL)) {
-        *line = NULL;
-        return false;
-    }
-
-    while (read > 0 && (wbuf[read - 1] == L'\n' || wbuf[read - 1] == L'\r')) {
-        read--;
-    }
-
-    wbuf[read] = L'\0';
-    *line      = wi_wide_to_utf8(wbuf);
-    return *line != NULL;
+    return _read_line_readconsolew(hstdin, line);
 #elif defined(WI_USE_READLINE)
     char* buf = readline(prompt);
 
