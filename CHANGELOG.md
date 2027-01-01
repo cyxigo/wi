@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [9.13.1-beta] - 2027-01-01
+
 ### Changed
 
 - Faster field access and method calls
@@ -9,7 +11,7 @@
 ### Fixed
 
 - Compile errors and warnings printing an extra blank line after the source line for scripts with CRLF line endings
-- `std::input` and the REPL no longer split long input lines
+- std::input and the REPL no longer split long input lines
 
 ## [9.13.0-beta] - 2026-12-12
 
