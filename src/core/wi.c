@@ -65,7 +65,7 @@ _run(const char* path, const char* src) {
 
 static void
 _version(void) {
-    printf("Wi " WI_VERSION_STRING " Copyright (C) 2026 cyxigo\n");
+    printf("Wi " WI_VERSION_STRING " Copyright (C) 2026-2027 cyxigo\n");
 }
 
 static char*
